@@ -1,0 +1,110 @@
+@startuml
+' Classes principais
+class User {
+  + id: int
+  + name: string
+  + username: string
+  + email: string
+  + password_hash: string
+  + is_admin: boolean
+  --
+  + register()
+  + login()
+  + updateProfile()
+}
+
+class Freelancer {
+  + bio: text
+  + skills: text
+  + rating: float
+  --
+  + createService()
+  + manageServices()
+  + respondToInquiry()
+  + markCompleted()
+}
+
+class Client {
+  + preferred_categories: string
+  --
+  + browseServices()
+  + hireFreelancer()
+  + leaveReview()
+}
+
+class Admin {
+  --
+  + addCategory()
+  + manageUsers()
+  + promoteToAdmin()
+}
+
+class Service {
+  + id: int
+  + title: string
+  + description: text
+  + price: decimal
+  + delivery_time: int
+  + status: text
+  + created_at: datetime
+  --
+  + updateService()
+  + updateState()
+  + deactivate()
+}
+
+class Category {
+  + id: int
+  + name: string
+  + description: text
+}
+
+class Transaction {
+  + id: int
+  + amount: decimal
+  + status: string
+  + created_at: datetime
+}
+
+class Review {
+  + id: int
+  + rating: int
+  + comment: text
+  + created_at: datetime
+}
+
+class Message {
+  + id: int
+  + content: text
+  + created_at: datetime
+}
+
+' Relacionamentos
+User <|-- Freelancer
+User <|-- Client
+User <|-- Admin
+
+User "1" -- "*" Message
+User "1" -- "*" Review
+Freelancer "1" -- "*" Service
+Service "1" -- "1" Category
+Client "1" -- "*" Transaction
+Transaction "1" -- "1" Service
+Service "1" -- "*" Review
+
+' Relações adicionais
+User "sender" --> "receiver" Message
+User "reviewer" --> "reviewee" Review
+
+note top of User
+  Um usuário pode ser tanto Freelancer
+  quanto Client simultaneamente
+  (através de roles)
+end note
+
+note right of Service
+  Pode conter imagens/vídeos
+  como anexos (implementar
+  como tabela separada)
+end note
+@enduml
