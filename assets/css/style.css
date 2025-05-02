@@ -1,77 +1,253 @@
-/* Estilo básico para a navbar */
-/* Estilo básico para a navbar */
+/* NAVBAR */
 .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9vh; /* Height proporcional à altura da tela */
+  width: 100vw;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: rgba(200, 139, 137, 0.74);  /* Cor de fundo da barra */
-  padding: 0 0px;  /* Remover o espaço no topo e fundo, mantendo o espaço lateral */
-  position: sticky;  /* Deixa a navbar fixa no topo */
-  top: 0px;
-  left: 0;  /* Garantir que a barra comece do lado esquerdo da tela */
-  right: 0;  /* Garantir que a barra vá até a direita da tela */
-  width: 100%;
+  background-color: rgba(200, 139, 137, 0.74);
+  padding: 0;
   z-index: 100;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);  /* Sombra leve para dar um efeito de profundidade */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-  
-  /* Logo no canto esquerdo */
-  .navbar .logo img {
-    height: 40px;  /* Tamanho do logo */
-    width: auto;
-  }
-  
-  /* Links da navbar (Login, Register, etc.) */
-  .navbar .nav-links {
-    display: flex;
-    align-items: center;
-  }
-  
-  /* Estilo para os botões */
-  .navbar .btn1 {
-    background-color: rgba(216, 191, 165, 0.76);
-    color: rgba(154, 106, 76, 1);
-    padding: 10px 15px;
-    border-radius: 5px;
-    border-color: rgba(154, 106, 76, 1);
-    text-decoration: none;
-    margin-left: 15px;
-    transition: background-color 0.3s, color 0.3s;
-  }
-/* Estilo para os botões */
+main {
+  padding-top: 9vh;
+}
+
+.main-container {
+  margin: 0 auto;
+  width: 90%; /* Deixa o conteúdo mais estreito, com margem à direita e à esquerda */
+}
+
+.navbar .logo img {
+  margin-left: 5vw; /* Ajusta a margem à esquerda do logo */
+  height: 70%; /* Altura do logo proporcional à altura da navbar */
+  width: auto;
+}
+
+.navbar .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2vw; /* Adiciona espaçamento entre os botões da navbar */
+}
+
+.navbar .btn1, .navbar .btn2 {
+  padding: 1.5vh 2vw; /* Padding baseado na altura da navbar */
+  font-size: 1.5vw; /* Tamanho da fonte baseado na largura da tela */
+  border-radius: 5px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.navbar .btn1 {
+  background-color: rgba(216, 191, 165, 0.76);
+  color: rgba(154, 106, 76, 1);
+  margin-right: 5vw;
+}
+
 .navbar .btn2 {
-    color: rgba(154, 106, 76, 1);
-    padding: 10px 15px;
-    border-radius: 5px;
-    text-decoration: none;
-    margin-left: 15px;
-    transition: background-color 0.3s, color 0.3s;
-    }
-  
-  /* Efeito ao passar o mouse sobre os botões */
-  .navbar .btn1:hover {
-    background-color: #ffffff;
-    color: white;
-  }
-  .navbar .btn2:hover {
-    background-color: #957b72;
-    color: white;
-  }
-  
-  /* Foto de perfil do utilizador */
-  .navbar .user-profile {
-    display: flex;
-    align-items: center;
-    margin-left: 15px;
-  }
-  
-  .navbar .user-profile img {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-right: 10px;
-  }
-  
-  
+  color: rgba(154, 106, 76, 1);
+}
+
+/* Efeitos de hover para os botões */
+.navbar .btn1:hover {
+  background-color: #ffffff;
+  color: white;
+}
+
+.navbar .btn2:hover {
+  background-color: #957b72;
+  color: white;
+}
+
+.navbar .user-profile {
+  display: flex;
+  align-items: center;
+  margin-left: 15px;
+}
+
+.navbar .user-profile img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 5vw;
+}
+
+/* BODY */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: #f8f8f8;
+}
+
+h1 {
+  text-align: center;
+  font-size: clamp(1em, 5vw, 3.5em); /* Tamanho mínimo, preferido e máximo da fonte */
+  margin-bottom: 30px;
+  color: rgba(199, 138, 137, 1);
+}
+
+/* SEARCH BAR */
+.search-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 50px;
+}
+
+.search-bar input[type="text"] {
+  width: 40%;
+  padding: 12px 20px;
+  font-size: 1em;
+  border: 2px;
+  border-radius: 50px;
+  background-color: rgba(242, 227, 226, 1);
+  color: rgba(199, 138, 137, 1);
+  outline: none;
+}
+
+.search-bar input[type="text"]::placeholder {
+  color: rgba(199, 138, 137, 1);
+  opacity: 1;
+}
+
+/* SEÇÕES */
+.section {
+  margin-bottom: 50px;
+}
+
+.section-title {
+  font-size: 2em; /* Aumenta o tamanho da fonte do título */
+  margin-bottom: 20px; /* Aumenta o espaço abaixo do título */
+  color: #444;
+}
+
+.item {
+  min-width: 200px; /* Tamanho mínimo para todos os itens */
+  background-color: white;
+  padding: 30px; /* Aumenta o padding para aumentar a altura do item */
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  flex: 1 1 21%; /* Faz os itens ocuparem 25% da largura, com espaço de gap entre eles */
+  font-size: 1.2em; /* Aumenta o tamanho da fonte dentro de cada categoria */
+}
+
+.category-item {
+  flex: 1 1 12%; /* Faz cada categoria ocupar cerca de 12% da largura */
+  aspect-ratio: 1; /* Mantém a proporção quadrada */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0; /* Remove o padding dentro da categoria */
+  background-color: #f4f4f4;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  font-size: 1.2em; /* Diminui o tamanho da fonte para quadrados menores */
+  color: #333;
+}
+
+.item-list {
+  display: flex;
+  gap: 20px; /* Adiciona mais espaçamento entre os quadrados */
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+/* "SEE MORE" BUTTON */
+.see-more {
+  margin-top: 15px;
+  display: block;
+  text-align: right;
+}
+
+.see-more button {
+  padding: 1vh 1vw;
+  background-color: rgba(242, 227, 226, 1);
+  color: rgba(199, 138, 137, 1);
+  border: none;
+  border-radius: 2vw;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.see-more button:hover {
+  background-color: #a86866;
+}
+
+/* General form container styles for login and register pages */
+.login-register-page .form-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.login-register-page .form-group {
+  margin-bottom: 20px;
+}
+
+.login-register-page .form-group label {
+  display: block;
+  font-size: 1.1em;
+  margin-bottom: 5px;
+}
+
+.login-register-page .form-group input {
+  width: 100%;
+  padding: 10px;
+  font-size: 1em;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.login-register-page .form-group button {
+  width: 100%;
+  padding: 12px;
+  background-color: #c88b89;
+  border: none;
+  border-radius: 5px;
+  font-size: 1.2em;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.login-register-page .form-group button:hover {
+  background-color: #a87472;
+}
+
+.login-register-page .form-text {
+  text-align: center;
+}
+
+.login-register-page .form-text a {
+  color: #c88b89;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-register-page .form-text a:hover {
+  text-decoration: underline;
+}
+
+/* Main container (including page title) specific to login and register pages */
+.login-register-page .main-container {
+  padding: 20px;
+}
+
+.login-register-page .page-title {
+  text-align: center;
+  font-size: 2.5em;
+  color: #333;
+  margin-top: 9vw;
+  margin-bottom: 30px;
+}

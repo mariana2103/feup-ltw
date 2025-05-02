@@ -4,7 +4,7 @@ require_once 'config.php';
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
   <meta charset="UTF-8">
   <title>Freelance Marketplace</title>
@@ -14,24 +14,36 @@ require_once 'config.php';
 
   <?php include 'includes/nav.php'; ?>
 
-  <main>
-    <section class="hero">
-      <h1>Welcome to the Freelance Marketplace</h1>
-      <p>Find the right talent or start selling your services today.</p>
+  <main class="main-container">
 
-      <?php if (isset($_SESSION['user_id'])): ?>
-        <a href="dashboard.php" class="btn">Go to Dashboard</a>
-      <?php else: ?>
-        <a href="register.php" class="btn">Join as Freelancer or Client</a>
-        <a href="login.php" class="btn">Log In</a>
-      <?php endif; ?>
+    <h1 class="page-title">Find your perfect freelancer match…</h1>
+
+    <div class="search-bar">
+      <input type="text" placeholder="Search up your needs… we’ll do the rest!">
+    </div>
+
+    <!-- Popular Categories Section -->
+    <section class="section">
+      <div class="section-title">Popular Categories</div>
+      <div class="item-list">
+        <?php
+        $categories = ['Design', 'Programação', 'Marketing', 'Tradução', 'Fotografia'];
+        foreach ($categories as $cat) {
+          echo "<div class='category-item'>$cat</div>";
+        }
+        ?>
+      </div>
+      <div class="see-more">
+        <button class="see-more-btn">See more</button> <!-- Change the <a> tag to <button> -->
+      </div>
+
     </section>
 
-    <section class="featured-services">
-      <h2>Featured Services</h2>
-      <div class="services-grid">
+    <!-- Popular Services Section -->
+    <section class="section">
+      <div class="section-title">Popular Services</div>
+      <div class="item-list">
         <?php
-        // Alteração da consulta SQL para incluir a imagem
         $stmt = $pdo->query("SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
                              FROM services s
                              JOIN users u ON s.freelancer_id = u.id
@@ -39,22 +51,26 @@ require_once 'config.php';
                              ORDER BY s.created_at DESC
                              LIMIT 4");
 
-        while ($service = $stmt->fetch()): ?>
-          <div class="service-card">
-            <!-- Verifica se existe imagem para exibir -->
+        while ($service = $stmt->fetch()):
+        ?>
+          <div class="item service-card">
             <?php if ($service['image']): ?>
-              <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Service Image">
+              <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Service Image" class="service-image">
             <?php else: ?>
-              <img src="assets/images/default-service.jpg" alt="Default Image"> <!-- Imagem padrão, caso não haja imagem -->
+              <img src="assets/images/default-service.jpg" alt="Default Image" class="service-image">
             <?php endif; ?>
             <h3><?= htmlspecialchars($service['title']) ?></h3>
-            <p>by <?= htmlspecialchars($service['username']) ?></p>
+            <p>por <?= htmlspecialchars($service['username']) ?></p>
             <p><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-            <a href="services/view.php?id=<?= $service['id'] ?>" class="btn-small">View</a>
+            <a href="services/view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
           </div>
         <?php endwhile; ?>
-      </div>
+        <div class="see-more">
+          <button class="see-more-btn">See more</button> <!-- Change the <a> tag to <button> -->
+        </div>
+
     </section>
+
   </main>
 
   <?php include 'includes/footer.php'; ?>

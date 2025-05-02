@@ -31,8 +31,8 @@
 
       <?php else: ?>
         <!-- Para utilizadores não autenticados -->
-        <a href="register.php" class="btn2">Register</a>
-        <a href="login.php" class="btn1">Log In</a>
+        <a href="account/register.php" class="btn2">Register</a>
+        <a href="account/login.php" class="btn1">Log In</a>
       <?php endif; ?>
     </div>
   </nav>
