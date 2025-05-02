@@ -1,10 +1,8 @@
 -- Database schema for Freelance Marketplace Platform
--- Based on provided UML class diagram
-
 PRAGMA foreign_keys = ON;
 
--- Main User table (base for all user types)
-CREATE TABLE users (
+-- USERS
+CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     username TEXT UNIQUE NOT NULL,
@@ -18,16 +16,16 @@ CREATE TABLE users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Service Categories
-CREATE TABLE categories (
+-- CATEGORIES
+CREATE TABLE IF NOT EXISTS categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT UNIQUE NOT NULL,
     description TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Services offered by freelancers
-CREATE TABLE services (
+-- SERVICES
+CREATE TABLE IF NOT EXISTS services (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     freelancer_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
@@ -42,8 +40,8 @@ CREATE TABLE services (
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
 
--- Service media attachments (images/videos)
-CREATE TABLE service_media (
+-- SERVICE MEDIA
+CREATE TABLE IF NOT EXISTS service_media (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     service_id INTEGER NOT NULL,
     file_path TEXT NOT NULL,
@@ -53,8 +51,8 @@ CREATE TABLE service_media (
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
 );
 
--- Transactions between clients and freelancers
-CREATE TABLE transactions (
+-- TRANSACTIONS
+CREATE TABLE IF NOT EXISTS transactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     service_id INTEGER NOT NULL,
@@ -66,8 +64,8 @@ CREATE TABLE transactions (
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
 );
 
--- Reviews for completed services
-CREATE TABLE reviews (
+-- REVIEWS
+CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     transaction_id INTEGER NOT NULL,
     reviewer_id INTEGER NOT NULL,
@@ -76,11 +74,11 @@ CREATE TABLE reviews (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
     FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE(transaction_id, reviewer_id) -- One review per transaction per user
+    UNIQUE(transaction_id, reviewer_id)
 );
 
--- Messages between users
-CREATE TABLE messages (
+-- MESSAGES
+CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sender_id INTEGER NOT NULL,
     receiver_id INTEGER NOT NULL,
@@ -91,8 +89,8 @@ CREATE TABLE messages (
     FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- User preferred categories (many-to-many relationship)
-CREATE TABLE user_categories (
+-- USER CATEGORIES (many-to-many)
+CREATE TABLE IF NOT EXISTS user_categories (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     PRIMARY KEY (user_id, category_id),
@@ -100,8 +98,8 @@ CREATE TABLE user_categories (
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 );
 
--- Custom service requests from clients
-CREATE TABLE custom_requests (
+-- CUSTOM REQUESTS
+CREATE TABLE IF NOT EXISTS custom_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     freelancer_id INTEGER NOT NULL,
@@ -115,7 +113,11 @@ CREATE TABLE custom_requests (
     FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- Initial data population
+-- =====================
+-- SAMPLE DATA INSERTS
+-- =====================
+
+-- Categories
 INSERT INTO categories (name, description) VALUES 
 ('Web Development', 'Building and maintaining websites and web applications'),
 ('Graphic Design', 'Visual communication and problem-solving through design'),
@@ -123,23 +125,23 @@ INSERT INTO categories (name, description) VALUES
 ('Digital Marketing', 'Promoting brands and products online'),
 ('Video Editing', 'Post-production video processing');
 
--- Admin user (password: admin123)
+-- Admin
 INSERT INTO users (username, email, password_hash, name, is_admin) VALUES 
 ('admin', 'admin@marketplace.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin User', 1);
 
--- Sample freelancer (password: freelancer123)
+-- Freelancer
 INSERT INTO users (username, email, password_hash, name, bio, skills) VALUES 
 ('freelancer1', 'dev@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'John Developer', 'Full-stack developer with 5 years experience', 'PHP,JavaScript,HTML,CSS');
 
--- Sample client (password: client123)
+-- Client
 INSERT INTO users (username, email, password_hash, name) VALUES 
 ('client1', 'client@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Alice Client');
 
--- Sample service
+-- Sample Service
 INSERT INTO services (freelancer_id, category_id, title, description, price, delivery_time) VALUES
 (2, 1, 'Website Development', 'I will build a responsive website using modern technologies', 500.00, 14);
 
--- Set up preferred categories
+-- Preferred Categories
 INSERT INTO user_categories (user_id, category_id) VALUES
-(2, 1), (2, 3),  -- Freelancer's preferred categories
-(3, 1), (3, 2);  -- Client's preferred categories
+(2, 1), (2, 3),  -- Freelancer
+(3, 1), (3, 2);  -- Client
