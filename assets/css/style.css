@@ -1,0 +1,77 @@
+/* Estilo básico para a navbar */
+/* Estilo básico para a navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(200, 139, 137, 0.74);  /* Cor de fundo da barra */
+  padding: 0 0px;  /* Remover o espaço no topo e fundo, mantendo o espaço lateral */
+  position: sticky;  /* Deixa a navbar fixa no topo */
+  top: 0px;
+  left: 0;  /* Garantir que a barra comece do lado esquerdo da tela */
+  right: 0;  /* Garantir que a barra vá até a direita da tela */
+  width: 100%;
+  z-index: 100;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);  /* Sombra leve para dar um efeito de profundidade */
+}
+
+  
+  /* Logo no canto esquerdo */
+  .navbar .logo img {
+    height: 40px;  /* Tamanho do logo */
+    width: auto;
+  }
+  
+  /* Links da navbar (Login, Register, etc.) */
+  .navbar .nav-links {
+    display: flex;
+    align-items: center;
+  }
+  
+  /* Estilo para os botões */
+  .navbar .btn1 {
+    background-color: rgba(216, 191, 165, 0.76);
+    color: rgba(154, 106, 76, 1);
+    padding: 10px 15px;
+    border-radius: 5px;
+    border-color: rgba(154, 106, 76, 1);
+    text-decoration: none;
+    margin-left: 15px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+/* Estilo para os botões */
+.navbar .btn2 {
+    color: rgba(154, 106, 76, 1);
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-left: 15px;
+    transition: background-color 0.3s, color 0.3s;
+    }
+  
+  /* Efeito ao passar o mouse sobre os botões */
+  .navbar .btn1:hover {
+    background-color: #ffffff;
+    color: white;
+  }
+  .navbar .btn2:hover {
+    background-color: #957b72;
+    color: white;
+  }
+  
+  /* Foto de perfil do utilizador */
+  .navbar .user-profile {
+    display: flex;
+    align-items: center;
+    margin-left: 15px;
+  }
+  
+  .navbar .user-profile img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+  }
+  
+  
