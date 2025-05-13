@@ -8,13 +8,18 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
+    profile_picture TEXT, -- caminho para a imagem
+    role TEXT CHECK(role IN ('seller', 'client')), -- tipo de utilizador
+    favorite_categories TEXT, -- CSV ou JSON com até 3 categorias (apenas para cliente)
     bio TEXT,
     skills TEXT,
     rating REAL DEFAULT 0.0,
     is_admin BOOLEAN DEFAULT 0,
+    is_profile_complete BOOLEAN DEFAULT 0, -- para saber se já completou o perfil
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 
 -- CATEGORIES
 CREATE TABLE IF NOT EXISTS categories (

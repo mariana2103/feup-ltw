@@ -19,6 +19,7 @@ require_once '../config.php';
     <h1 class="page-title">Login</h1>
 
     <div class="form-container">
+
       <form action="login-action.php" method="POST">
         <div class="form-group">
           <label for="username-email">Email/Username</label>
@@ -30,6 +31,13 @@ require_once '../config.php';
           <input type="password" id="password" name="password" required>
         </div>
 
+        <?php if (isset($_SESSION['login_error'])): ?>
+          <div class="form-error">
+            <?= $_SESSION['login_error']; unset($_SESSION['login_error']); ?>
+            <a href="forgot_password.php" class="forgot-password">Forgot Password?</a>
+          </div>
+        <?php endif; ?>
+
         <div class="form-group">
           <button type="submit" class="btn-submit">Login</button>
         </div>
@@ -37,6 +45,7 @@ require_once '../config.php';
         <div class="form-text">
           <p>Don't have an account? <a href="register.php">Register here</a></p>
         </div>
+
       </form>
     </div>
 
