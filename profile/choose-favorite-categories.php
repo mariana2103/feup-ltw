@@ -1,5 +1,8 @@
 <?php
+session_start();
+require_once '../config.php';
 
+// Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../account/register.php");
     exit();
@@ -103,34 +106,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </body>
 </html>
-<?php
-session_start();
-require_once '../config.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: register.php");
-    exit();
-}
-
-$user_id = $_SESSION['user_id'];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Validate selected categories (1 to 3)
-    if (isset($_POST['categories']) && count($_POST['categories']) >= 1 && count($_POST['categories']) <= 3) {
-        $selected_categories = implode(", ", $_POST['categories']);
-
-        // Update the user preferences in the database
-        $stmt = $pdo->prepare("UPDATE users SET favorite_categories = :categories WHERE id = :id");
-        $stmt->execute([
-            'categories' => $selected_categories,
-            'id' => $user_id
-        ]);
-
-        $_SESSION['success'] = "Categorias favoritas atualizadas!";
-        header("Location: profile.php");
-        exit();
-    } else {
-        $_SESSION['error'] = "Por favor, selecione entre 1 e 3 categorias.";
-    }
-}
-?>

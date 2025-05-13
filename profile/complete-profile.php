@@ -39,7 +39,7 @@ if (!isset($_SESSION['user_id'])) {
                 ?>
                 <input type="file" name="profile_picture" accept="image/*">
             </div>
-
+            <input type="hidden" name="role" value="client">
             <!-- Wanna be a seller checkbox -->
             <div class="role-group">
                 <label for="seller">Do you want to be a seller?</label>

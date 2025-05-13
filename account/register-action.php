@@ -47,7 +47,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   ]);
 
   // Após registo com sucesso
-    $_SESSION['user_id'] = $pdo->lastInsertId(); // guardar ID para o próximo passo
-    header("Location: ../profile/complete-profile.php");
-    exit();
+  $_SESSION['user_id'] = $pdo->lastInsertId(); // guardar ID para o próximo passo
+
+  // Debug para verificar se o ID do usuário está sendo armazenado corretamente
+  if (isset($_SESSION['user_id'])) {
+    echo "User ID is set: " . $_SESSION['user_id']; // Aqui será exibido o ID do usuário
+  } else {
+    echo "User ID is NOT set."; // Se não estiver definido, vai mostrar isso
+  }
+
+  // Redirecionar para completar o perfil
+  header("Location: ../profile/complete-profile.php");
+  exit();
 }

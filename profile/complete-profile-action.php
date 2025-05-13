@@ -8,7 +8,9 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = $_SESSION['user_id'];
-$role = $_POST['role']; // 'seller' ou 'client'
+
+// Garante que o valor de role vem corretamente, com fallback para 'client'
+$role = isset($_POST['role']) && in_array($_POST['role'], ['seller', 'client']) ? $_POST['role'] : 'client';
 
 // Diretório de upload
 $upload_dir = '../uploads/';
