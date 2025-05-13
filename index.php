@@ -34,7 +34,7 @@ require_once 'config.php';
         ?>
       </div>
       <div class="see-more">
-        <button class="see-more-btn">See more</button> <!-- Change the <a> tag to <button> -->
+        <a href="/pages/categories.php" class="see-more-btn">See more</a>
       </div>
 
     </section>
@@ -66,10 +66,12 @@ require_once 'config.php';
           </div>
         <?php endwhile; ?>
         <div class="see-more">
-          <button class="see-more-btn">See more</button> <!-- Change the <a> tag to <button> -->
+          <a href="/pages/services.php" class="see-more-btn">See more</a>
         </div>
 
     </section>
+
+
 
   </main>
 
