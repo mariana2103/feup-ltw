@@ -1,9 +1,5 @@
 <?php
-/**
- * Footer template for Freelance Marketplace
- * This file is located in the includes subfolder
- * Path: includes/footer.php
- */
+
 
 // Determine the base path for links
 $base_path = '../';
@@ -22,8 +18,7 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
       <ul>
         <li><a href="<?php echo $base_path; ?>about.php">Our Story</a></li>
         <li><a href="<?php echo $base_path; ?>team.php">Our Team</a></li>
-        <li><a href="<?php echo $base_path; ?>careers.php">Careers</a></li>
-        <li><a href="<?php echo $base_path; ?>press.php">Press</a></li>
+>
       </ul>
     </div>
     
@@ -32,8 +27,7 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
       <ul>
         <li><a href="<?php echo $base_path; ?>how-it-works.php">How It Works</a></li>
         <li><a href="<?php echo $base_path; ?>browse-services.php">Browse Services</a></li>
-        <li><a href="<?php echo $base_path; ?>success-stories.php">Success Stories</a></li>
-        <li><a href="<?php echo $base_path; ?>faq-clients.php">FAQs</a></li>
+        <li><a href="<?php echo $base_path; ?>browse-categories.php">Browse Categories</a></li>
       </ul>
     </div>
     
@@ -43,7 +37,6 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
         <li><a href="<?php echo $base_path; ?>become_seller.php">Become a Seller</a></li>
         <li><a href="<?php echo $base_path; ?>seller-guide.php">Seller Guide</a></li>
         <li><a href="<?php echo $base_path; ?>community.php">Community</a></li>
-        <li><a href="<?php echo $base_path; ?>faq-sellers.php">FAQs</a></li>
       </ul>
     </div>
     
@@ -72,7 +65,7 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
   </div>
 </footer>
 
-<!-- Add Font Awesome for social icons -->
+<!-- Font to get the social icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </body>
 </html>
