@@ -20,12 +20,12 @@ require_once '../config.php';
 
       <div class="categories-grid">
         <?php
-        $categories = [
-          'Design', 'Programação', 'Marketing', 'Tradução',
-          'Fotografia', 'Edição de Vídeo', 'Escrita Criativa', 'Consultoria',
-          'Administração', 'Música & Áudio', 'Redes Sociais', 'UX/UI',
-          'Suporte Técnico', 'Gestão de Projetos', 'SEO', 'Animação'
-        ];
+        $stmt = $pdo->query("SELECT id, name FROM categories ORDER BY name ASC");
+
+        while ($cat = $stmt->fetch()) {
+            echo "<a href='../category.php?id=" . $cat['id'] . "' class='category-card'>" . htmlspecialchars($cat['name']) . "</a>";
+        }
+        
 
         foreach ($categories as $cat) {
           echo "<div class='category-card'>" . htmlspecialchars($cat) . "</div>";

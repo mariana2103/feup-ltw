@@ -32,12 +32,12 @@ require_once 'config.php';
 
         $placeholders = str_repeat('?,', count($popularIds) -1 ) . '?';
 
-        $stmt = $pdo->prepare("SELECT name FROM categories WHERE id IN ($placeholders) ORDER BY name ASC");
+        $stmt = $pdo->prepare("SELECT id, name FROM categories WHERE id IN ($placeholders) ORDER BY name ASC");
         $stmt->execute($popularIds);
         
-        while ($cat = $stmt->fetch()) {
-          echo "<div class='category-item'>" . htmlspecialchars($cat['name']) . "</div>";
-        }
+while ($cat = $stmt->fetch()) {
+    echo "<a href='category.php?id=" . $cat['id'] . "' class='category-item'>" . htmlspecialchars($cat['name']) . "</a>";
+}
 
         ?>
       </div>
