@@ -9,18 +9,23 @@
 
   <nav class="navbar">
     <div class="logo">
-      <a href="/index.php"><img src="assets/images/logo.png" alt="Logo"></a>
+      <a href="/index.php"><img src="assets/images/logo" alt="Logo"></a>
     </div>
     <div class="nav-links">
+      
       <?php if (isset($_SESSION['user_id'])): ?>
+        <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1): ?>
+          <a href="/admin/dashboard.php" class="btn3">Admin Dashboard</a>
+        <?php endif; ?>
         <!-- Verifica se o usuário é um vendedor -->
         <?php if (isset($_SESSION['is_seller']) && $_SESSION['is_seller']): ?>
-          <!-- Para vendedores -->
           <a href="/seller/create_service.php" class="btn3">Create a service</a>
         <?php else: ?>
-          <!-- Para utilizadores normais -->
-          <a href="/account/become_seller.php" class="btn3">Become a seller</a>
+          <?php if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1): ?>
+              <a href="/account/become_seller.php" class="btn3">Become a seller</a>
+          <?php endif; ?>
         <?php endif; ?>
+
 
         <!-- Foto de perfil do utilizador -->
         <div class="user-profile">
