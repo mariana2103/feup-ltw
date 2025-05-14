@@ -33,7 +33,7 @@ require_once '../config.php';
         ?>
       </div>
     </section>
-  </main>
+  </main>        
 
   <?php include '../includes/footer.php'; ?>
 

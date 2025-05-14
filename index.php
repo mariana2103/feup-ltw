@@ -27,10 +27,18 @@ require_once 'config.php';
       <div class="section-title">Popular Categories</div>
       <div class="item-list">
         <?php
-        $categories = ['Design', 'Programação', 'Marketing', 'Tradução', 'Fotografia'];
-        foreach ($categories as $cat) {
-          echo "<div class='category-item'>$cat</div>";
+
+        $popularIds = [1, 2, 3];
+
+        $placeholders = str_repeat('?,', count($popularIds) -1 ) . '?';
+
+        $stmt = $pdo->prepare("SELECT name FROM categories WHERE id IN ($placeholders) ORDER BY name ASC");
+        $stmt->execute($popularIds);
+        
+        while ($cat = $stmt->fetch()) {
+          echo "<div class='category-item'>" . htmlspecialchars($cat['name']) . "</div>";
         }
+
         ?>
       </div>
       <div class="see-more">

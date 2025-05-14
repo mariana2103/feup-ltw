@@ -123,12 +123,24 @@ CREATE TABLE IF NOT EXISTS custom_requests (
 -- =====================
 
 -- Categories
+-- Categories
 INSERT INTO categories (name, description) VALUES 
-('Web Development', 'Building and maintaining websites and web applications'),
-('Graphic Design', 'Visual communication and problem-solving through design'),
-('Content Writing', 'Creating written content for digital media'),
-('Digital Marketing', 'Promoting brands and products online'),
-('Video Editing', 'Post-production video processing');
+('Design', 'Design gráfico, branding, etc'),
+('Programação', 'Desenvolvimento de software e websites'),
+('Marketing', 'Marketing digital e estratégias de vendas'),
+('Tradução', 'Tradução de documentos e conteúdos'),
+('Fotografia', 'Serviços de fotografia e edição'),
+('Edição de Vídeo', 'Edição e montagem de vídeo profissional'),
+('Escrita Criativa', 'Redação e criação de conteúdo'),
+('Consultoria', 'Consultoria em diversas áreas'),
+('Administração', 'Suporte administrativo e gestão'),
+('Música & Áudio', 'Produção musical, voz-off, edição de áudio'),
+('Redes Sociais', 'Gestão de redes sociais e conteúdos'),
+('UX/UI', 'Design de interfaces e experiência do utilizador'),
+('Suporte Técnico', 'Ajuda técnica, TI, redes'),
+('Gestão de Projetos', 'Coordenação e planeamento de projetos'),
+('SEO', 'Otimização para motores de busca'),
+('Animação', 'Criação de animações 2D e 3D');
 
 -- Admin
 INSERT INTO users (username, email, password_hash, name, is_admin) VALUES 
