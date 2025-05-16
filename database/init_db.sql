@@ -156,7 +156,18 @@ INSERT INTO users (username, email, password_hash, name) VALUES
 
 -- Sample Service
 INSERT INTO services (freelancer_id, category_id, title, description, price, delivery_time) VALUES
-(2, 1, 'Website Development', 'I will build a responsive website using modern technologies', 500.00, 14);
+(2, 1, 'Professional Logo Design', 'I will create a unique and memorable logo with up to 3 revisions included.', 120.00, 5),
+(2, 2, 'Mobile App UI Design', 'Clean and modern UI for Android/iOS apps using Figma or Adobe XD', 350.00, 10),
+(2, 3, 'Instagram Ads Strategy', 'I will design and optimize your Instagram ad campaign for engagement', 200.00, 5),
+(2, 4, 'Document Translation (EN→PT)', 'Accurate and professional document translation from English to Portuguese', 75.00, 3),
+(2, 5, 'Photo Retouching & Editing', 'Professional editing and retouching for portraits or product photos', 90.00, 2),
+(2, 6, 'YouTube Video Editing', 'High-quality video editing with transitions, subtitles, and music', 150.00, 4),
+(2, 7, 'Short Story Writing', 'I will write an original and creative short story on your topic', 120.00, 6),
+(2, 8, 'Startup Business Consulting', 'Business plan review and guidance for early-stage startups', 300.00, 7),
+(2, 9, 'Virtual Assistant (10h Pack)', 'Administrative support, email handling, and scheduling', 100.00, 2),
+(2, 10, 'Podcast Intro Music', 'Custom music and audio branding for your podcast', 180.00, 5),
+(2, 11, 'Social Media Management', 'Weekly posts and engagement reports for your brand', 250.00, 7),
+(2, 12, 'UX Audit of Your Website', 'I will analyze and give actionable UX improvements for your website', 220.00, 3);
 
 -- Preferred Categories
 INSERT INTO user_categories (user_id, category_id) VALUES

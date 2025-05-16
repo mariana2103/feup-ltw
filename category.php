@@ -64,12 +64,12 @@ $services = $stmt->fetchAll();
                     <h3><?= htmlspecialchars($service['title']) ?></h3>
                     <p>por <?= htmlspecialchars($service['username']) ?></p>
                     <p><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-                    <a href="services/view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
+                    <a href="view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
                 </div>
             <?php endforeach; ?>
 
             <?php if (empty($services)): ?>
-                <p>Nenhum serviço nesta categoria.</p>
+                <p class="erro-servicos">Nenhum serviço nesta categoria.</p>
             <?php endif; ?>
         </div>
     </section>

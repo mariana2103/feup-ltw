@@ -1069,3 +1069,11 @@ body {
 
 }
 
+.erro-servicos {
+  text-align: left;
+  margin-bottom: 30px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #2c3e50;
+
+}

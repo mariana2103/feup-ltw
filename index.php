@@ -61,6 +61,7 @@ while ($cat = $stmt->fetch()) {
 
         while ($service = $stmt->fetch()):
         ?>
+        
           <div class="item service-card">
             <?php if ($service['image']): ?>
               <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Service Image" class="service-image">
@@ -70,9 +71,10 @@ while ($cat = $stmt->fetch()) {
             <h3><?= htmlspecialchars($service['title']) ?></h3>
             <p>por <?= htmlspecialchars($service['username']) ?></p>
             <p><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-            <a href="services/view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
+            <a href="view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
           </div>
         <?php endwhile; ?>
+
         <div class="see-more">
           <a href="/pages/services.php" class="see-more-btn">See more</a>
         </div>
