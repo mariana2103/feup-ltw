@@ -49,6 +49,25 @@ INSERT INTO services (freelancer_id, category_id, title, description, price, del
 (2, 11, 'Social Media Management', 'Weekly posts and engagement reports for your brand', 250.00, 7),
 (2, 12, 'UX Audit of Your Website', 'I will analyze and give actionable UX improvements for your website', 220.00, 3);
 
+
+INSERT INTO service_media (service_id, file_path, media_type, caption) VALUES
+(1, '/images/logo-design.jpg', 'image', 'Logo Design Sample'),
+(2, '/images/mobile-ui-design.jpg', 'image', 'Mobile App UI Mockup'),
+(3, '/images/instagram-ads.jpg', 'image', 'Instagram Ad Preview'),
+(4, '/images/translation.jpg', 'image', 'Document Translation Example'),
+(5, '/images/photo-retouch.jpg', 'image', 'Before and After Retouching'),
+(6, '/images/video-editing.jpg', 'image', 'YouTube Video Edit Preview'),
+(7, '/images/short-story.jpg', 'image', 'Short Story Illustration'),
+(8, '/images/business-consulting.jpg', 'image', 'Startup Business Plan'),
+(9, '/images/virtual-assistant.jpg', 'image', 'Virtual Assistant Dashboard'),
+(10, '/images/podcast-music.jpg', 'image', 'Podcast Intro Waveform'),
+(11, '/images/social-media.jpg', 'image', 'Social Media Post Schedule'),
+(12, '/images/ux-audit.jpg', 'image', 'UX Audit Report Screenshot');
+
+
+
+
+
 -- Preferred Categories
 INSERT INTO user_categories (user_id, category_id) VALUES
 (2, 1), (2, 3),  -- Freelancer
@@ -64,9 +83,13 @@ INSERT INTO categories (name, description) VALUES
 ('Digital Marketing', 'Promoting brands and products online'),
 ('Video Editing', 'Post-production video processing');
 
+
+
 -- Admin user (password: admin123)
 INSERT INTO users (username, email, password_hash, name, is_admin) VALUES 
 ('admin', 'admin@marketplace.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin User', 1);
+
+
 
 -- Sample freelancer (password: freelancer123)a
 INSERT INTO users (username, email, password_hash, name, bio, skills) VALUES 

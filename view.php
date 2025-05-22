@@ -10,12 +10,11 @@ if (!$serviceId) {
 
 // Buscar informações do serviço
 $stmt = $pdo->prepare("
-    SELECT s.*, u.username, u.profile_picture, c.name AS category_name, sm.file_path AS image,
+    SELECT s.*, u.username, u.profile_picture, c.name AS category_name,
            AVG(r.rating) AS avg_rating, COUNT(r.id) AS total_reviews
     FROM services s
     JOIN users u ON s.freelancer_id = u.id
     JOIN categories c ON s.category_id = c.id
-    LEFT JOIN service_media sm ON s.id = sm.service_id
     LEFT JOIN reviews r ON s.id = r.service_id
     WHERE s.id = ?
     GROUP BY s.id
@@ -26,6 +25,16 @@ $service = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$service) {
     die('Serviço não encontrado.');
 }
+
+// Buscar todas as imagens do serviço
+$stmt = $pdo->prepare("
+    SELECT file_path
+    FROM service_media
+    WHERE service_id = ?
+    ORDER BY id
+");
+$stmt->execute([$serviceId]);
+$serviceImages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Buscar comentários/reviews
 $stmt = $pdo->prepare("
@@ -88,6 +97,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($service['title']) ?> | Serviço</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/carousel.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -98,8 +108,36 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
             <!-- Service Header -->
             <div class="service-header">
                 <div class="service-image-container">
-                    <?php if ($service['image']): ?>
-                        <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço" class="service-main-image">
+                    <?php if (!empty($serviceImages)): ?>
+                        <!-- Image Carousel -->
+                        <div class="image-carousel">
+                            <div class="carousel-container">
+                                <div class="carousel-slides">
+                                    <?php foreach ($serviceImages as $index => $image): ?>
+                                        <div class="carousel-slide <?= $index === 0 ? 'active' : '' ?>">
+                                            <img src="../assets<?= htmlspecialchars($image['file_path']) ?>" alt="Imagem do serviço <?= $index + 1 ?>">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                
+                                <?php if (count($serviceImages) > 1): ?>
+                                    <!-- Navigation arrows -->
+                                    <button class="carousel-btn carousel-prev" onclick="changeSlide(-1)">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <button class="carousel-btn carousel-next" onclick="changeSlide(1)">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                    
+                                    <!-- Dots indicator -->
+                                    <div class="carousel-dots">
+                                        <?php foreach ($serviceImages as $index => $image): ?>
+                                            <button class="carousel-dot <?= $index === 0 ? 'active' : '' ?>" onclick="currentSlide(<?= $index + 1 ?>)"></button>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     <?php else: ?>
                         <img src="assets/images/default-service.jpg" alt="Imagem padrão" class="service-main-image">
                     <?php endif; ?>
@@ -227,6 +265,45 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
 </div>
 
 <script>
+// Carousel functionality
+let currentSlideIndex = 0;
+const slides = document.querySelectorAll('.carousel-slide');
+const dots = document.querySelectorAll('.carousel-dot');
+
+function showSlide(index) {
+    // Hide all slides
+    slides.forEach(slide => slide.classList.remove('active'));
+    dots.forEach(dot => dot.classList.remove('active'));
+    
+    // Show current slide
+    if (slides[index]) {
+        slides[index].classList.add('active');
+        dots[index]?.classList.add('active');
+    }
+}
+
+function changeSlide(direction) {
+    currentSlideIndex += direction;
+    
+    if (currentSlideIndex >= slides.length) {
+        currentSlideIndex = 0;
+    } else if (currentSlideIndex < 0) {
+        currentSlideIndex = slides.length - 1;
+    }
+    
+    showSlide(currentSlideIndex);
+}
+
+function currentSlide(index) {
+    currentSlideIndex = index - 1;
+    showSlide(currentSlideIndex);
+}
+
+// Auto-play carousel (optional)
+// setInterval(() => {
+//     changeSlide(1);
+// }, 5000);
+
 // Star rating functionality
 document.querySelectorAll('.star-rating input').forEach(input => {
     input.addEventListener('change', function() {

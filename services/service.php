@@ -36,7 +36,7 @@ if (!$service) {
     <main class="main-container page-content">
       <div class="service-view">
         <?php if ($service['image']): ?>
-          <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço">
+          <img src="<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço">
         <?php else: ?>
           <img src="assets/images/default-service.jpg" alt="Imagem padrão">
         <?php endif; ?>

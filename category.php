@@ -41,17 +41,12 @@ $services = $stmt->fetchAll();
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+<div class="page-wrapper">
+    <?php include 'includes/nav.php'; ?>
 
-<?php include 'includes/nav.php'; ?>
-
-<main class="main-container">
-    <section class="category-info">
-        <h1><?= htmlspecialchars($category['name']) ?></h1>
-        <p class="category-description"><?= htmlspecialchars($category['description']) ?></p>
-    </section>
-
+    <main class="main-container page-content">
     <section class="category-services">
-        <h2>Serviços em <?= htmlspecialchars($category['name']) ?></h2>
+        <h1>Serviços em <?= htmlspecialchars($category['name']) ?></h1>
 
         <div class="item-list">
             <?php foreach ($services as $service): ?>
@@ -74,6 +69,7 @@ $services = $stmt->fetchAll();
         </div>
     </section>
 </main>
+</div>
 
 <?php include 'includes/footer.php'; ?>
 

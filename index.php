@@ -64,7 +64,7 @@ require_once 'config.php';
 
           while ($service = $stmt->fetch()):
           ?>
-            <div class="service-item service-card">
+            <div class="service-item service-card--horizontal">
               <?php if ($service['image']): ?>
                 <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Service Image" class="service-image" />
               <?php else: ?>
