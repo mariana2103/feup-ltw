@@ -9,89 +9,12 @@ require_once '../config.php';
   <meta charset="UTF-8">
   <title>Serviços</title>
   <link rel="stylesheet" href="../assets/css/style.css">
-  <style>
-    .services-section {
-      padding: 60px 40px;
-    }
-
-    .section-title {
-      font-size: 2.4rem;
-      font-weight: bold;
-      margin-bottom: 40px;
-      text-align: center;
-    }
-
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 30px;
-    }
-
-    .service-card {
-      background-color: #fff;
-      border-radius: 12px;
-      aspect-ratio: 1 / 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      text-align: center;
-    }
-
-    .service-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-    }
-
-    .service-image {
-      width: 100%;
-      height: 60%;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    .service-card h3 {
-      font-size: 1.1rem;
-      margin: 5px 0;
-    }
-
-    .btn-small {
-      background-color: #f06b40;
-      color: #FAF6F4;
-      padding: 6px 12px;
-      border: none;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.9rem;
-      margin-top: 8px;
-    }
-
-    .btn-small:hover {
-      background-color: #d9552f;
-    }
-
-    @media (max-width: 992px) {
-      .services-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .services-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
 </head>
 <body>
-
-  <?php include '../includes/nav.php'; ?>
-
-  <main class="main-container">
+<div class="page-wrapper">
+    <?php include '../includes/nav.php'; ?>
+          
+    <main class="main-container page-content">
     <section class="services-section">
       <h1 class="section-title">Explora todos os Serviços</h1>
 
@@ -120,6 +43,7 @@ require_once '../config.php';
       </div>
     </section>
   </main>
+  </div>
 
   <?php include '../includes/footer.php'; ?>
 

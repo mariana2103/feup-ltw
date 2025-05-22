@@ -1,6 +1,100 @@
 -- Database schema for Freelance Marketplace Platform
 PRAGMA foreign_keys = ON;
 
+
+DROP TABLE IF EXISTS reviews;
+
+CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(service_id, user_id) -- One review per user per service
+);
+
+-- 2. Add a CONVERSATIONS table for better message organization
+CREATE TABLE IF NOT EXISTS conversations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    participant1_id INTEGER NOT NULL,
+    participant2_id INTEGER NOT NULL,
+    service_id INTEGER, -- Optional: if conversation is about a specific service
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (participant1_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (participant2_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL,
+    UNIQUE(participant1_id, participant2_id, service_id)
+);
+-- MESSAGES
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL,
+    receiver_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    conversation_id INTEGER,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 4. Add ORDERS table for purchase functionality
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    service_id INTEGER NOT NULL,
+    freelancer_id INTEGER NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'cancelled', 'refunded')),
+    delivery_date DATE,
+    requirements TEXT, -- Special requirements from client
+    delivered_files TEXT, -- JSON array of delivered file paths
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT,
+    FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 5. Add SERVICE_FEATURES table for the features displayed in purchase panel
+CREATE TABLE IF NOT EXISTS service_features (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL,
+    feature_text TEXT NOT NULL,
+    feature_icon TEXT, -- Font Awesome icon class
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+);
+
+-- 6. Add NOTIFICATIONS table for user notifications
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    type TEXT DEFAULT 'info' CHECK (type IN ('info', 'success', 'warning', 'error')),
+    is_read BOOLEAN DEFAULT 0,
+    related_id INTEGER, -- ID of related entity (order, message, etc.)
+    related_type TEXT, -- Type of related entity ('order', 'message', 'review', etc.)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 7. Add FAVORITES table for users to save favorite services
+CREATE TABLE IF NOT EXISTS favorites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    service_id INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE,
+    UNIQUE(user_id, service_id)
+);
+
 -- USERS
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,30 +163,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
 );
 
--- REVIEWS
-CREATE TABLE IF NOT EXISTS reviews (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    transaction_id INTEGER NOT NULL,
-    reviewer_id INTEGER NOT NULL,
-    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    comment TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
-    FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE(transaction_id, reviewer_id)
-);
 
--- MESSAGES
-CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sender_id INTEGER NOT NULL,
-    receiver_id INTEGER NOT NULL,
-    content TEXT NOT NULL,
-    is_read BOOLEAN DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
-);
 
 -- USER CATEGORIES (many-to-many)
 CREATE TABLE IF NOT EXISTS user_categories (
@@ -118,58 +189,3 @@ CREATE TABLE IF NOT EXISTS custom_requests (
     FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- =====================
--- SAMPLE DATA INSERTS
--- =====================
-
--- Categories
--- Categories
-INSERT INTO categories (name, description) VALUES 
-('Design', 'Design gráfico, branding, etc'),
-('Programação', 'Desenvolvimento de software e websites'),
-('Marketing', 'Marketing digital e estratégias de vendas'),
-('Tradução', 'Tradução de documentos e conteúdos'),
-('Fotografia', 'Serviços de fotografia e edição'),
-('Edição de Vídeo', 'Edição e montagem de vídeo profissional'),
-('Escrita Criativa', 'Redação e criação de conteúdo'),
-('Consultoria', 'Consultoria em diversas áreas'),
-('Administração', 'Suporte administrativo e gestão'),
-('Música & Áudio', 'Produção musical, voz-off, edição de áudio'),
-('Redes Sociais', 'Gestão de redes sociais e conteúdos'),
-('UX/UI', 'Design de interfaces e experiência do utilizador'),
-('Suporte Técnico', 'Ajuda técnica, TI, redes'),
-('Gestão de Projetos', 'Coordenação e planeamento de projetos'),
-('SEO', 'Otimização para motores de busca'),
-('Animação', 'Criação de animações 2D e 3D');
-
--- Admin
-INSERT INTO users (username, email, password_hash, name, is_admin) VALUES 
-('admin', 'admin@marketplace.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin User', 1);
-
--- Freelancer
-INSERT INTO users (username, email, password_hash, name, bio, skills) VALUES 
-('freelancer1', 'dev@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'John Developer', 'Full-stack developer with 5 years experience', 'PHP,JavaScript,HTML,CSS');
-
--- Client
-INSERT INTO users (username, email, password_hash, name) VALUES 
-('client1', 'client@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Alice Client');
-
--- Sample Service
-INSERT INTO services (freelancer_id, category_id, title, description, price, delivery_time) VALUES
-(2, 1, 'Professional Logo Design', 'I will create a unique and memorable logo with up to 3 revisions included.', 120.00, 5),
-(2, 2, 'Mobile App UI Design', 'Clean and modern UI for Android/iOS apps using Figma or Adobe XD', 350.00, 10),
-(2, 3, 'Instagram Ads Strategy', 'I will design and optimize your Instagram ad campaign for engagement', 200.00, 5),
-(2, 4, 'Document Translation (EN→PT)', 'Accurate and professional document translation from English to Portuguese', 75.00, 3),
-(2, 5, 'Photo Retouching & Editing', 'Professional editing and retouching for portraits or product photos', 90.00, 2),
-(2, 6, 'YouTube Video Editing', 'High-quality video editing with transitions, subtitles, and music', 150.00, 4),
-(2, 7, 'Short Story Writing', 'I will write an original and creative short story on your topic', 120.00, 6),
-(2, 8, 'Startup Business Consulting', 'Business plan review and guidance for early-stage startups', 300.00, 7),
-(2, 9, 'Virtual Assistant (10h Pack)', 'Administrative support, email handling, and scheduling', 100.00, 2),
-(2, 10, 'Podcast Intro Music', 'Custom music and audio branding for your podcast', 180.00, 5),
-(2, 11, 'Social Media Management', 'Weekly posts and engagement reports for your brand', 250.00, 7),
-(2, 12, 'UX Audit of Your Website', 'I will analyze and give actionable UX improvements for your website', 220.00, 3);
-
--- Preferred Categories
-INSERT INTO user_categories (user_id, category_id) VALUES
-(2, 1), (2, 3),  -- Freelancer
-(3, 1), (3, 2);  -- Client

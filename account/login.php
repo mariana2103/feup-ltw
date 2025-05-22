@@ -12,46 +12,48 @@ require_once '../config.php';
 </head>
 <body class="login-register-page">
 
-  <?php include '../includes/nav.php'; ?>
+  <div class="page-wrapper">
+    <?php include '../includes/nav.php'; ?>
 
-  <main class="main-container">
+    <main class="main-container page-content">
 
-    <h1 class="page-title">Login</h1>
+      <h1 class="page-title">Login</h1>
 
-    <div class="form-container">
+      <div class="form-container">
 
-      <form action="login-action.php" method="POST">
-        <div class="form-group">
-          <label for="username-email">Email/Username</label>
-          <input type="text" id="username-email" name="username-email" required>
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" required>
-        </div>
-
-        <?php if (isset($_SESSION['login_error'])): ?>
-          <div class="form-error">
-            <?= $_SESSION['login_error']; unset($_SESSION['login_error']); ?>
-            <a href="forgot_password.php" class="forgot-password">Forgot Password?</a>
+        <form action="login-action.php" method="POST">
+          <div class="form-group">
+            <label for="username-email">Email/Username</label>
+            <input type="text" id="username-email" name="username-email" required>
           </div>
-        <?php endif; ?>
 
-        <div class="form-group">
-          <button type="submit" class="btn-submit">Login</button>
-        </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+          </div>
 
-        <div class="form-text">
-          <p>Don't have an account? <a href="register.php">Register here</a></p>
-        </div>
+          <?php if (isset($_SESSION['login_error'])): ?>
+            <div class="form-error">
+              <?= $_SESSION['login_error']; unset($_SESSION['login_error']); ?>
+              <a href="forgot_password.php" class="forgot-password">Forgot Password?</a>
+            </div>
+          <?php endif; ?>
 
-      </form>
-    </div>
+          <div class="form-group">
+            <button type="submit" class="btn-submit">Login</button>
+          </div>
 
-  </main>
+          <div class="form-text">
+            <p>Don't have an account? <a href="register.php">Register here</a></p>
+          </div>
 
-  <?php include '../includes/footer.php'; ?>
+        </form>
+      </div>
+
+    </main>
+
+    <?php include '../includes/footer.php'; ?>
+  </div>
 
 </body>
 </html>

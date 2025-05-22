@@ -10,12 +10,15 @@ if (!$serviceId) {
 
 // Buscar informações do serviço
 $stmt = $pdo->prepare("
-    SELECT s.*, u.username, u.profile_picture, c.name AS category_name, sm.file_path AS image
+    SELECT s.*, u.username, u.profile_picture, c.name AS category_name, sm.file_path AS image,
+           AVG(r.rating) AS avg_rating, COUNT(r.id) AS total_reviews
     FROM services s
     JOIN users u ON s.freelancer_id = u.id
     JOIN categories c ON s.category_id = c.id
     LEFT JOIN service_media sm ON s.id = sm.service_id
+    LEFT JOIN reviews r ON s.id = r.service_id
     WHERE s.id = ?
+    GROUP BY s.id
 ");
 $stmt->execute([$serviceId]);
 $service = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -23,72 +26,233 @@ $service = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$service) {
     die('Serviço não encontrado.');
 }
-?>
 
+// Buscar comentários/reviews
+$stmt = $pdo->prepare("
+    SELECT r.*, u.username, u.profile_picture
+    FROM reviews r
+    JOIN users u ON r.user_id = u.id
+    WHERE r.service_id = ?
+    ORDER BY r.created_at DESC
+");
+$stmt->execute([$serviceId]);
+$reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Buscar features do serviço
+$stmt = $pdo->prepare("
+    SELECT feature_text, feature_icon
+    FROM service_features
+    WHERE service_id = ?
+");
+$stmt->execute([$serviceId]);
+$serviceFeatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Buscar serviços relacionados
+$stmt = $pdo->prepare("
+    SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
+    FROM services s
+    JOIN users u ON s.freelancer_id = u.id
+    LEFT JOIN service_media sm ON s.id = sm.service_id
+    WHERE s.category_id = ? AND s.id != ?
+    ORDER BY RANDOM()
+    LIMIT 4
+");
+$stmt->execute([$service['category_id'], $serviceId]);
+$relatedServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Processar envio de comentário
+if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
+    $comment = trim($_POST['comment']);
+    $rating = intval($_POST['rating']);
+    
+    if (!empty($comment) && $rating >= 1 && $rating <= 5) {
+        // Check if user already reviewed this service
+        $checkStmt = $pdo->prepare("SELECT id FROM reviews WHERE service_id = ? AND user_id = ?");
+        $checkStmt->execute([$serviceId, $_SESSION['user_id']]);
+        
+        if (!$checkStmt->fetch()) {
+            $stmt = $pdo->prepare("
+                INSERT INTO reviews (service_id, user_id, rating, comment, created_at)
+                VALUES (?, ?, ?, ?, NOW())
+            ");
+            $stmt->execute([$serviceId, $_SESSION['user_id'], $rating, $comment]);
+        }
+        header("Location: view.php?id=" . $serviceId);
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <title><?= htmlspecialchars($service['title']) ?> | Serviço</title>
-  <link rel="stylesheet" href="assets/css/style.css">
-  <style>
-    .service-details {
-      max-width: 900px;
-      margin: 40px auto;
-      padding: 20px;
-      background-color: #fff;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-    }
-
-    .service-details img {
-      width: 100%;
-      max-height: 300px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 20px;
-    }
-
-    .service-details h1 {
-      font-size: 2rem;
-      margin-bottom: 10px;
-    }
-
-    .service-meta {
-      color: #666;
-      margin-bottom: 20px;
-    }
-
-    .service-price {
-      font-size: 1.4rem;
-      color: #f06b40;
-      font-weight: bold;
-      margin-top: 20px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($service['title']) ?> | Serviço</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+<div class="page-wrapper">
+    <?php include 'includes/nav.php'; ?>
+    <main class="main-container page-content">
+        <div class="service-page">
+            <!-- Service Header -->
+            <div class="service-header">
+                <div class="service-image-container">
+                    <?php if ($service['image']): ?>
+                        <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço" class="service-main-image">
+                    <?php else: ?>
+                        <img src="assets/images/default-service.jpg" alt="Imagem padrão" class="service-main-image">
+                    <?php endif; ?>
+                </div>
+                
+                <div class="service-info">
+                    <h1 class="service-title"><?= htmlspecialchars($service['title']) ?></h1>
+                    
+                    <!-- Service Meta Info -->
+                    <div class="service-meta">
+                        <div class="freelancer-info">
+                            <?php if ($service['profile_picture']): ?>
+                                <img src="uploads/<?= htmlspecialchars($service['profile_picture']) ?>" alt="Profile" class="freelancer-avatar">
+                            <?php else: ?>
+                                <div class="freelancer-avatar-placeholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            <?php endif; ?>
+                            <div class="freelancer-details">
+                                <span class="freelancer-name"><?= htmlspecialchars($service['username']) ?></span>
+                                <span class="service-category"><?= htmlspecialchars($service['category_name']) ?></span>
+                            </div>
+                        </div>
+                        <!-- Rating Display -->
+                        <div class="service-rating" style="display: flex; align-items: center; gap: 15px;">
+                            <div class="stars">
+                                <?php 
+                                $rating = $service['avg_rating'] ? round($service['avg_rating'], 1) : 0;
+                                for ($i = 1; $i <= 5; $i++): 
+                                ?>
+                                    <i class="fas fa-star <?= $i <= $rating ? 'filled' : '' ?>"></i>
+                                <?php endfor; ?>
+                            </div>
+                            <span class="rating-text"><?= $rating ?> (<?= $service['total_reviews'] ?> avaliações)</span>
+                            
+                            <!-- Submit rating link/button -->
+                            <a href="submit_rating.php" class="btn btn-link">
+                                Submeter Avaliação
+                            </a>
+                        </div>
 
-<?php include 'includes/nav.php'; ?>
+                    </div>
+                    
+                    <!-- Service Description -->
+                    <div class="service-description">
+                        <h3>Sobre este serviço</h3>
+                        <p><?= nl2br(htmlspecialchars($service['description'])) ?></p>
+                    </div>
+                    
+                    <!-- Service Details -->
+                    <div class="service-details-grid">
+                        <div class="service-detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Entrega em <?= $service['delivery_time'] ?> dias</span>
+                        </div>
+                        <div class="service-detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span><?= htmlspecialchars($service['category_name']) ?></span>
+                        </div>
+                    </div>
+                </div>
+                                
+                <!-- Purchase Panel -->
+                <div class="purchase-panel">
+                <div class="price-display">
+                    <span class="price"><?= number_format($service['price'], 2) ?>€</span>
+                </div>
 
-<main class="main-container">
-  <div class="service-details">
-    <?php if ($service['image']): ?>
-      <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço">
-    <?php else: ?>
-      <img src="assets/images/default-service.jpg" alt="Imagem padrão">
-    <?php endif; ?>
+                <div class="action-buttons btn-container">
+                    <button class="btn-primary purchase-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    Comprar Agora
+                    </button>
 
-    <h1><?= htmlspecialchars($service['title']) ?></h1>
-    <p class="service-meta">Por <strong><?= htmlspecialchars($service['username']) ?></strong> | Categoria: <?= htmlspecialchars($service['category_name']) ?> | Entrega em <?= $service['delivery_time'] ?> dias</p>
+                    <button class="btn-secondary message-btn">
+                    <i class="fas fa-envelope"></i>
+                    Enviar Mensagem
+                    </button>
+                </div>
 
-    <p><?= nl2br(htmlspecialchars($service['description'])) ?></p>
+                <div class="service-features">
+                    <?php if (!empty($serviceFeatures)): ?>
+                    <?php foreach ($serviceFeatures as $feature): ?>
+                    <div class="feature-item">
+                        <i class="<?= htmlspecialchars($feature['feature_icon']) ?>"></i>
+                        <span><?= htmlspecialchars($feature['feature_text']) ?></span>
+                    </div>
+                    <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                </div>
 
-    <div class="service-price"><?= number_format($service['price'], 2) ?>€</div>
-  </div>
-</main>
 
-<?php include 'includes/footer.php'; ?>
+            </div>
+            
+            
+            <!-- Related Services -->
+            <?php if (!empty($relatedServices)): ?>
+                
+            <div class="related-services">
+                <h2>Serviços Relacionados</h2>
+                <div class="related-services-grid">
+                    <?php foreach ($relatedServices as $related): ?>
+                    <div class="related-service-item">
+                        <a href="view.php?id=<?= $related['id'] ?>">
+                            <?php if ($related['image']): ?>
+                                <img src="uploads/<?= htmlspecialchars($related['image']) ?>" alt="Service Image">
+                            <?php else: ?>
+                                <img src="assets/images/default-service.jpg" alt="Default Image">
+                            <?php endif; ?>
+                            <div class="related-service-info">
+                                <h4><?= htmlspecialchars($related['title']) ?></h4>
+                                <p>por <?= htmlspecialchars($related['username']) ?></p>
+                                <span class="price"><?= number_format($related['price'], 2) ?>€</span>
+                            </div>
+                        </a>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+        </div>
+    </main>
+    <?php include 'includes/footer.php'; ?>
+</div>
 
+<script>
+// Star rating functionality
+document.querySelectorAll('.star-rating input').forEach(input => {
+    input.addEventListener('change', function() {
+        const rating = this.value;
+        const stars = this.parentNode.querySelectorAll('label i');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('filled');
+            } else {
+                star.classList.remove('filled');
+            }
+        });
+    });
+});
+
+// Purchase button functionality
+document.querySelector('.purchase-btn')?.addEventListener('click', function() {
+    // Add purchase logic here
+    alert('Funcionalidade de compra será implementada');
+});
+
+// Message button functionality
+document.querySelector('.message-btn')?.addEventListener('click', function() {
+    // Add messaging logic here
+    alert('Funcionalidade de mensagem será implementada');
+});
+</script>
 </body>
 </html>

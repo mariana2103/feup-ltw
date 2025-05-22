@@ -41,7 +41,7 @@ try {
 <body>
     <?php include '../includes/nav.php'; ?>
 
-    <main class="main-container">
+    <main class="admin-user">
         <h1 class="page-title">Gestão de Utilizadores</h1>
 
         <?php if (isset($_SESSION['msg'])): ?>

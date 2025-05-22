@@ -16,27 +16,24 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
     <div class="footer-section">
       <h3>About Us</h3>
       <ul>
-        <li><a href="<?php echo $base_path; ?>about.php">Our Story</a></li>
-        <li><a href="<?php echo $base_path; ?>team.php">Our Team</a></li>
->
+        <li><a href="<?php echo $base_path; ?>/info/about.php">Our Story</a></li>
+        <li><a href="<?php echo $base_path; ?>/info/team.php">Our Team</a></li>
       </ul>
     </div>
     
     <div class="footer-section">
       <h3>For Clients</h3>
       <ul>
-        <li><a href="<?php echo $base_path; ?>how-it-works.php">How It Works</a></li>
-        <li><a href="<?php echo $base_path; ?>browse-services.php">Browse Services</a></li>
-        <li><a href="<?php echo $base_path; ?>browse-categories.php">Browse Categories</a></li>
+        <li><a href="<?php echo $base_path; ?>/pages/services.php">Browse Services</a></li>
+        <li><a href="<?php echo $base_path; ?>/pages/categories.php">Browse Categories</a></li>
       </ul>
     </div>
     
     <div class="footer-section">
       <h3>For Freelancers</h3>
       <ul>
-        <li><a href="<?php echo $base_path; ?>become_seller.php">Become a Seller</a></li>
-        <li><a href="<?php echo $base_path; ?>seller-guide.php">Seller Guide</a></li>
-        <li><a href="<?php echo $base_path; ?>community.php">Community</a></li>
+        <li><a href="<?php echo $base_path; ?>/profile/seller_setup.php">Become a Seller</a></li>
+        <li><a href="<?php echo $base_path; ?>/info/community.php">Community</a></li>
       </ul>
     </div>
     
@@ -48,19 +45,14 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
         <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
         <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
       </div>
-      <h3 style="margin-top: 20px;">Newsletter</h3>
-      <form class="newsletter-form" action="<?php echo $base_path; ?>subscribe.php" method="post">
-        <input type="email" name="email" placeholder="Your email address" required>
-        <button type="submit">Subscribe</button>
-      </form>
     </div>
   </div>
   
   <div class="footer-bottom">
     <p>&copy; <?php echo date('Y'); ?> Freelance Marketplace. All rights reserved.</p>
     <p>
-      <a href="<?php echo $base_path; ?>terms.php">Terms of Service</a>
-      <a href="<?php echo $base_path; ?>privacy.php">Privacy Policy</a>
+      <a href="<?php echo $base_path; ?>/info/terms.php">Terms of Service</a>
+      <a href="<?php echo $base_path; ?>/info/privacy.php">Privacy Policy</a>
     </p>
   </div>
 </footer>
