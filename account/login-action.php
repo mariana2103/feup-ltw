@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['profile_picture'] = $user['profile_picture']; // Adicionado aqui
 
 
-            header("Location: ../dashboard.php");
+            header("Location: ../index.php  ");
             exit();
         } else {
             $_SESSION['login_error'] = "Credenciais inválidas.";
