@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Atualiza sessão e redireciona
         $_SESSION['is_seller'] = true;
-        header("Location: seller/dashboard.php");
+        header("Location: ../account/seller-dashboard.php");
         exit();
     }
 }
@@ -67,9 +67,11 @@ $categoriesList = $catsStmt->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body>
     <?php include '../includes/nav.php'; ?>
-
+    <div class="become-seller-tittle">
+            <h1>Become a seller</h1>
+        </div>
     <main class="become-seller">
-        <h2>Passa a Seller</h2>
+        
 
         <?php if (!empty($errors)): ?>
             <div class="form-error">

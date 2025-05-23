@@ -16,6 +16,8 @@ $email = trim($_POST['email'] ?? '');
 $currentPassword = $_POST['current_password'] ?? '';
 $password = $_POST['password'] ?? '';
 $confirmPassword = $_POST['confirm_password'] ?? '';
+$location = trim($_POST['location'] ?? '');
+$birthdate = trim($_POST['birthdate'] ?? '');  // Assumindo formato YYYY-MM-DD
 
 if ($password !== '' && $password !== $confirmPassword) {
     $_SESSION['profile_error'] = "As passwords não coincidem.";
@@ -67,6 +69,14 @@ if ($email !== '') {
     $fieldsToUpdate[] = "email = ?";
     $params[] = $email;
 }
+if ($location !== '') {
+    $fieldsToUpdate[] = "location = ?";
+    $params[] = $location;
+}
+if ($birthdate !== '') {
+    $fieldsToUpdate[] = "birthdate = ?";
+    $params[] = $birthdate;
+}
 if ($profilePicturePath) {
     $fieldsToUpdate[] = "profile_picture = ?";
     $params[] = $profilePicturePath;
@@ -107,10 +117,11 @@ try {
     $stmt->execute($params);
 
     if ($profilePicturePath) {
+        // Opcional: atualizar sessão com o caminho da imagem, se usares
         $_SESSION['profile_picture'] = str_replace('../assets', '', $profilePicturePath);
     }
 
-    header("Location: /profile.php");
+    header("Location: /view-profile.php");
     exit();
 } catch (PDOException $e) {
     $_SESSION['profile_error'] = "Erro ao atualizar o perfil: " . $e->getMessage();
