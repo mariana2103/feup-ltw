@@ -52,7 +52,7 @@ $services = $stmt->fetchAll();
             <?php foreach ($services as $service): ?>
                 <div class="item service-card">
                     <?php if ($service['image']): ?>
-                        <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço" class="service-image">
+                        <img src="assets/<?= htmlspecialchars($service['image']) ?>" alt="Imagem do serviço" class="service-image">
                     <?php else: ?>
                         <img src="assets/images/default-service.jpg" alt="Imagem padrão" class="service-image">
                     <?php endif; ?>

@@ -1,0 +1,106 @@
+<?php
+session_start();
+require_once '../config.php';
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: register.php");
+    exit();
+}
+
+$userId = $_SESSION['user_id'];
+
+// Buscar os dados atuais do utilizador
+$stmt = $pdo->prepare("SELECT name, username, email, profile_picture FROM users WHERE id = ?");
+$stmt->execute([$userId]);
+$user = $stmt->fetch();
+
+if (!$user) {
+    echo "User not found.";
+    exit();
+}
+?>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Profile | Freelance Marketplace</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <?php include '../includes/nav.php'; ?>
+
+    <main class="main-container page-content">
+        <div class="complete-profile-tittle">
+            <h1 >Edit Your Profile</h1></div>
+        <div class="complete-profile">
+            
+
+            <form action="edit-profile-action.php" method="post" enctype="multipart/form-data" class="form-container">
+                <!-- Profile Picture -->
+                <div class="profile-picture-wrapper">
+                    <?php if ($user['profile_picture'] && file_exists($user['profile_picture'])): ?>
+                        <img src="<?= htmlspecialchars($user['profile_picture']) ?>" alt="Profile Picture">
+                    <?php else: ?>
+                        <div class="default-profile-picture"></div>
+                    <?php endif; ?>
+                    <input type="file" name="profile_picture" accept="image/*">
+                </div>
+                <label for="name">Name</label>
+                <!-- Name -->
+                <div class="form-group">
+                    
+                    <input type="text" name="name" id="name" value="<?= htmlspecialchars($user['name']) ?>" required>
+                </div>
+                <label for="username">Username</label>
+                <!-- Username -->
+                <div class="form-group">
+                    
+                    <input type="text" name="username" id="username" value="<?= htmlspecialchars($user['username']) ?>" required>
+                </div>
+
+                <!-- Email -->
+                <label for="email">Email</label>
+                <div class="form-group">
+                    
+                    <input type="email" name="email" id="email" value="<?= htmlspecialchars($user['email']) ?>" required>
+                </div>
+                <label for="current_password">Current Password <small></small></label>
+                <!-- Password (optional) -->
+                <div class="form-group">
+                    
+                    <input type="password" name="current_password" id="current_password">
+                </div>
+                <label for="password">New Password <small>(leave blank to keep current)</small></label>
+
+                <!-- Password (optional) -->
+                <div class="form-group">
+                    
+                    <input type="password" name="password" id="password">
+                </div>
+                <label for="confirm_password">Confirm New Password</label>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    
+                    <input type="password" name="confirm_password" id="confirm_password">
+                </div>
+
+                <!-- Display error message -->
+                <?php if (isset($_SESSION['profile_error'])): ?>
+                    <div class="form-error"><?= htmlspecialchars($_SESSION['profile_error']) ?></div>
+                    <?php unset($_SESSION['profile_error']); ?>
+                <?php endif; ?>
+
+                <!-- Submit -->
+                <div class="form-group">
+                    <button type="submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <?php include '../includes/footer.php'; ?>
+</div>
+</body>
+</html>

@@ -26,6 +26,11 @@ if (!$service) {
     die('Serviço não encontrado.');
 }
 
+// Check if current user is the owner of this service
+$isOwner = isset($_SESSION['user_id']) && $_SESSION['user_id'] == $service['freelancer_id'];
+
+
+
 // Buscar todas as imagens do serviço
 $stmt = $pdo->prepare("
     SELECT file_path
@@ -173,10 +178,12 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                             </div>
                             <span class="rating-text"><?= $rating ?> (<?= $service['total_reviews'] ?> avaliações)</span>
                             
-                            <!-- Submit rating link/button -->
-                            <a href="submit_rating.php" class="btn btn-link">
-                                Submeter Avaliação
-                            </a>
+                            <?php if (!$isOwner): ?>
+                                <!-- Submit rating link/button -->
+                                <a href="submit_rating.php" class="btn btn-link">
+                                    Submeter Avaliação
+                                </a>
+                            <?php endif; ?>
                         </div>
 
                     </div>
@@ -200,37 +207,52 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     </div>
                 </div>
                                 
-                <!-- Purchase Panel -->
+                <!-- Purchase/Owner Panel -->
                 <div class="purchase-panel">
-                <div class="price-display">
-                    <span class="price"><?= number_format($service['price'], 2) ?>€</span>
-                </div>
-
-                <div class="action-buttons btn-container">
-                    <button class="btn-primary purchase-btn">
-                    <i class="fas fa-shopping-cart"></i>
-                    Comprar Agora
-                    </button>
-
-                    <button class="btn-secondary message-btn">
-                    <i class="fas fa-envelope"></i>
-                    Enviar Mensagem
-                    </button>
-                </div>
-
-                <div class="service-features">
-                    <?php if (!empty($serviceFeatures)): ?>
-                    <?php foreach ($serviceFeatures as $feature): ?>
-                    <div class="feature-item">
-                        <i class="<?= htmlspecialchars($feature['feature_icon']) ?>"></i>
-                        <span><?= htmlspecialchars($feature['feature_text']) ?></span>
+                    <div class="price-display">
+                        <span class="price"><?= number_format($service['price'], 2) ?>€</span>
                     </div>
-                    <?php endforeach; ?>
+
+                    <?php if ($isOwner): ?>
+                        <!-- Owner/Seller Actions -->
+                        <div class="owner-actions btn-container">
+                            <a href="services/edit-service.php?id=<?= $serviceId ?>" class="btn-primary edit-btn">
+                                <i class="fas fa-edit"></i>
+                                Editar Serviço
+                            </a>
+
+                            <a href="freelancer/orders.php?service_id=<?= $serviceId ?>" class="btn-secondary orders-btn">
+                                <i class="fas fa-list-alt"></i>
+                                Ver Encomendas
+                            </a>
+                        </div>
+
+                    <?php else: ?>
+                        <!-- Buyer Actions -->
+                        <div class="action-buttons btn-container">
+                            <button class="btn-primary purchase-btn">
+                                <i class="fas fa-shopping-cart"></i>
+                                Comprar Agora
+                            </button>
+
+                            <button class="btn-secondary message-btn">
+                                <i class="fas fa-envelope"></i>
+                                Enviar Mensagem
+                            </button>
+                        </div>
                     <?php endif; ?>
-                </div>
-                </div>
 
-
+                    <div class="service-features">
+                        <?php if (!empty($serviceFeatures)): ?>
+                        <?php foreach ($serviceFeatures as $feature): ?>
+                        <div class="feature-item">
+                            <i class="<?= htmlspecialchars($feature['feature_icon']) ?>"></i>
+                            <span><?= htmlspecialchars($feature['feature_text']) ?></span>
+                        </div>
+                        <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
             
             
@@ -244,7 +266,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     <div class="related-service-item">
                         <a href="view.php?id=<?= $related['id'] ?>">
                             <?php if ($related['image']): ?>
-                                <img src="uploads/<?= htmlspecialchars($related['image']) ?>" alt="Service Image">
+                                <img src="assets/<?= htmlspecialchars($related['image']) ?>" alt="Service Image">
                             <?php else: ?>
                                 <img src="assets/images/default-service.jpg" alt="Default Image">
                             <?php endif; ?>
@@ -263,6 +285,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
     </main>
     <?php include 'includes/footer.php'; ?>
 </div>
+
 
 <script>
 // Carousel functionality
@@ -299,33 +322,13 @@ function currentSlide(index) {
     showSlide(currentSlideIndex);
 }
 
-// Auto-play carousel (optional)
-// setInterval(() => {
-//     changeSlide(1);
-// }, 5000);
-
-// Star rating functionality
-document.querySelectorAll('.star-rating input').forEach(input => {
-    input.addEventListener('change', function() {
-        const rating = this.value;
-        const stars = this.parentNode.querySelectorAll('label i');
-        stars.forEach((star, index) => {
-            if (index < rating) {
-                star.classList.add('filled');
-            } else {
-                star.classList.remove('filled');
-            }
-        });
-    });
-});
-
-// Purchase button functionality
+// Purchase button functionality (for buyers only)
 document.querySelector('.purchase-btn')?.addEventListener('click', function() {
     // Add purchase logic here
     alert('Funcionalidade de compra será implementada');
 });
 
-// Message button functionality
+// Message button functionality (for buyers only)
 document.querySelector('.message-btn')?.addEventListener('click', function() {
     // Add messaging logic here
     alert('Funcionalidade de mensagem será implementada');

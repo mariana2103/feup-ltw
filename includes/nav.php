@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Freelance Marketplace</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
 
@@ -19,10 +19,10 @@
         <?php endif; ?>
         <!-- Verifica se o usuário é um vendedor -->
         <?php if (isset($_SESSION['is_seller']) && $_SESSION['is_seller']): ?>
-          <a href="/seller/create_service.php" class="btn3">Create a service</a>
+          <a href="/services/create-service.php" class="btn3">Create a service</a>
         <?php else: ?>
           <?php if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != 1): ?>
-              <a href="/account/become_seller.php" class="btn3">Become a seller</a>
+              <a href="/account/become-seller.php" class="btn3">Become a seller</a>
           <?php endif; ?>
         <?php endif; ?>
 

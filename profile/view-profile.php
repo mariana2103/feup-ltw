@@ -120,55 +120,6 @@ $finished_orders = [
                     </div>
                 </div>
 
-                <!-- Profile Details -->
-                <div class="profile-details">
-                    <div class="details-grid">
-                        <div class="detail-card">
-                            <div class="detail-icon">
-                                <i class="fas fa-envelope"></i>
-                            </div>
-                            <div class="detail-content">
-                                <h3>Email</h3>
-                                <p><?php echo htmlspecialchars($user['email']); ?></p>
-                            </div>
-                        </div>
-                        
-                        <div class="detail-card">
-                            <div class="detail-icon">
-                                <i class="fas fa-calendar-alt"></i>
-                            </div>
-                            <div class="detail-content">
-                                <h3>Data de Nascimento</h3>
-                                <p><?php echo $user['dob'] ? date('d/m/Y', strtotime($user['dob'])) : 'Não informado'; ?></p>
-                            </div>
-                        </div>
-                        
-                        <div class="detail-card">
-                            <div class="detail-icon">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </div>
-                            <div class="detail-content">
-                                <h3>Localização</h3>
-                                <p><?php echo htmlspecialchars($user['location'] ?? 'Portugal'); ?></p>
-                            </div>
-                        </div>
-                        
-                        <div class="detail-card">
-                            <div class="detail-icon">
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <div class="detail-content">
-                                <h3>Avaliação</h3>
-                                <div class="rating-display">
-                                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <i class="fas fa-star <?php echo $i <= 4.5 ? 'filled' : ''; ?>"></i>
-                                    <?php endfor; ?>
-                                    <span class="rating-text">4.5 (12 avaliações)</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
                 <!-- Orders Section -->
                 <div class="orders-section">
@@ -177,7 +128,7 @@ $finished_orders = [
                         <div class="category-header">
                             <h2>
                                 <i class="fas fa-clock"></i>
-                                Pedidos Ativos
+                                Active Orders
                             </h2>
                             <span class="orders-count"><?php echo count($current_orders); ?> pedidos</span>
                         </div>
@@ -191,7 +142,7 @@ $finished_orders = [
                                         </div>
                                         <div class="order-status status-current">
                                             <i class="fas fa-spinner fa-spin"></i>
-                                            Em Progresso
+                                            In progress
                                         </div>
                                     </div>
                                     
@@ -209,8 +160,8 @@ $finished_orders = [
                                     
                                     <div class="order-footer">
                                         <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="btn btn-outline">
-                                            Ver Detalhes
+                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
+                                            See details
                                         </a>
                                     </div>
                                 </div>
@@ -218,8 +169,8 @@ $finished_orders = [
                         </div>
                         
                         <div class="section-footer">
-                            <a href="current-orders.php" class="btn btn-link">
-                                Ver todos os pedidos ativos
+                            <a href="current-orders.php" class="see-more-orders-btn">
+                                See current orders
                                 <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>
@@ -230,7 +181,7 @@ $finished_orders = [
                         <div class="category-header">
                             <h2>
                                 <i class="fas fa-check-circle"></i>
-                                Pedidos Concluídos
+                                Finished Orders
                             </h2>
                             <span class="orders-count"><?php echo count($finished_orders); ?> pedidos</span>
                         </div>
@@ -244,7 +195,7 @@ $finished_orders = [
                                         </div>
                                         <div class="order-status status-finished">
                                             <i class="fas fa-check"></i>
-                                            Concluído
+                                            Finished
                                         </div>
                                     </div>
                                     
@@ -262,8 +213,8 @@ $finished_orders = [
                                     
                                     <div class="order-footer">
                                         <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="btn btn-outline">
-                                            Ver Detalhes
+                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
+                                            See details
                                         </a>
                                     </div>
                                 </div>
@@ -271,8 +222,8 @@ $finished_orders = [
                         </div>
                         
                         <div class="section-footer">
-                            <a href="finished-orders.php" class="btn btn-link">
-                                Ver todos os pedidos concluídos
+                            <a href="finished-orders.php" class="see-more-orders-btn">
+                                See finished orders
                                 <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>

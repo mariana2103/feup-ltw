@@ -26,10 +26,6 @@ require_once '../config.php';
             echo "<a href='../category.php?id=" . $cat['id'] . "' class='category-card'>" . htmlspecialchars($cat['name']) . "</a>";
         }
         
-
-        foreach ($categories as $cat) {
-          echo "<div class='category-card'>" . htmlspecialchars($cat) . "</div>";
-        }
         ?>
       </div>
     </section>
