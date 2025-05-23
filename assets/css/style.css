@@ -535,6 +535,39 @@ html, body {
 }
 
 
+/* Filtros */
+.services-section .filter-button form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.services-section .filter-button select,
+.services-section .filter-button input {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.services-section .filter-button button {
+  background-color: #257693;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.services-section .filter-button button:hover {
+  background-color: #1c5b70;
+}
+
+
 /* CATEGORIES MAIN PAGE */
 
 .categories-grid {
