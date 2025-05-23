@@ -44,9 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryId   = intval($_POST['category_id'] ?? 0);
     $price        = floatval($_POST['price'] ?? 0);
     $deliveryTime = intval($_POST['delivery_time'] ?? 0);
-    $featuresArr  = $_POST['features'] ?? []; // array of strings
-    $deletedIds = array_filter(explode(',', $_POST['deleted_media'] ?? ''), 'is_numeric');
-
+    $featuresArr  = $_POST['features'] ?? [];
+    $deletedIds   = array_filter(explode(',', $_POST['deleted_media'] ?? ''), 'is_numeric');
 
     // Validate
     if ($title === '')       $errors[] = 'Título é obrigatório.';
@@ -56,151 +55,105 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($deliveryTime <= 0)   $errors[] = 'Define tempo de entrega em dias.';
 
     if (empty($errors)) {
-        // Update service
-        $sql = "UPDATE services SET category_id = ?, title = ?, description = ?, price = ?, delivery_time = ? WHERE id = ?";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$categoryId, $title, $description, $price, $deliveryTime, $serviceId]);
+        try {
+            $pdo->beginTransaction();
 
-        // Handle features - delete all and reinsert
-        $pdo->prepare("DELETE FROM service_features WHERE service_id = ?")->execute([$serviceId]);
-        if (is_array($featuresArr) && count($featuresArr)) {
-            $featStmt = $pdo->prepare("INSERT INTO service_features (service_id, feature_text) VALUES (?, ?)");
-            foreach ($featuresArr as $feat) {
-                $feat = trim($feat);
-                if ($feat !== '') {
-                    $featStmt->execute([$serviceId, $feat]);
+            // Update service
+            $sql = "UPDATE services SET category_id = ?, title = ?, description = ?, price = ?, delivery_time = ? WHERE id = ?";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$categoryId, $title, $description, $price, $deliveryTime, $serviceId]);
+
+            // Handle features - delete all and reinsert
+            $pdo->prepare("DELETE FROM service_features WHERE service_id = ?")->execute([$serviceId]);
+            if (is_array($featuresArr) && count($featuresArr)) {
+                $featStmt = $pdo->prepare("INSERT INTO service_features (service_id, feature_text) VALUES (?, ?)");
+                foreach ($featuresArr as $feat) {
+                    $feat = trim($feat);
+                    if ($feat !== '') {
+                        $featStmt->execute([$serviceId, $feat]);
+                    }
                 }
             }
-        }
-        if (!empty($_POST['deleted_media'])) {
-            $deletedIds = array_filter(explode(',', $_POST['deleted_media']), 'is_numeric');
-        
+
+            // Handle deleted media
             if (!empty($deletedIds)) {
-                try {
-                    // Obter caminhos
-                    $placeholders = implode(',', array_fill(0, count($deletedIds), '?'));
-                    $selectStmt = $pdo->prepare("SELECT file_path FROM service_media WHERE id IN ($placeholders) AND service_id = ?");
-                    $params = array_merge($deletedIds, [$serviceId]);
-                    $selectStmt->execute($params);
-                    $filesToDelete = $selectStmt->fetchAll(PDO::FETCH_COLUMN);
-        
-                    // Apagar da base de dados
-                    $deleteStmt = $pdo->prepare("DELETE FROM service_media WHERE id IN ($placeholders) AND service_id = ?");
-                    $deleteStmt->execute($params);
-        
-                    // Apagar fisicamente
-                    foreach ($filesToDelete as $filePath) {
-                        $fullPath = __DIR__ . '/..' . $filePath;
-                        if (file_exists($fullPath)) {
-                            if (!unlink($fullPath)) {
-                                error_log("Erro ao apagar o ficheiro: $fullPath");
-                            }
-                        } else {
-                            error_log("Ficheiro não encontrado: $fullPath");
+                // Get file paths before deleting from database
+                $placeholders = implode(',', array_fill(0, count($deletedIds), '?'));
+                $selectStmt = $pdo->prepare("SELECT file_path FROM service_media WHERE id IN ($placeholders) AND service_id = ?");
+                $params = array_merge($deletedIds, [$serviceId]);
+                $selectStmt->execute($params);
+                $filesToDelete = $selectStmt->fetchAll(PDO::FETCH_COLUMN);
+
+                // Delete from database
+                $deleteStmt = $pdo->prepare("DELETE FROM service_media WHERE id IN ($placeholders) AND service_id = ?");
+                $deleteStmt->execute($params);
+
+                // Delete physical files
+                foreach ($filesToDelete as $filePath) {
+                    $fullPath = __DIR__ . '/../assets' . $filePath;
+                    if (file_exists($fullPath)) {
+                        if (!unlink($fullPath)) {
+                            error_log("Erro ao apagar o ficheiro: $fullPath");
                         }
                     }
-                } catch (PDOException $e) {
-                    error_log("Erro ao apagar media: " . $e->getMessage());
-                    $errors[] = "Erro ao remover ficheiros antigos.";
                 }
             }
-        }
-        
 
-
-// Handle new media upload
-if (!empty($_FILES['media']['name']) && is_array($_FILES['media']['name'])) {
-    $mediaStmt = $pdo->prepare("INSERT INTO service_media (service_id, file_path, media_type) VALUES (?, ?, ?)");
-    
-    $uploadDir = __DIR__ . '/../assets/image';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
-    }
-    
-    $fileCount = count($_FILES['media']['name']);
-    for ($i = 0; $i < $fileCount; $i++) {
-        if (empty($_FILES['media']['name'][$i]) || $_FILES['media']['error'][$i] !== UPLOAD_ERR_OK) {
-            continue;
-        }
-        
-        $originalName = basename($_FILES['media']['name'][$i]);
-        $tmpPath = $_FILES['media']['tmp_name'][$i];
-        $fileSize = $_FILES['media']['size'][$i];
-        
-        if ($fileSize > 10 * 1024 * 1024) {
-            $errors[] = "Arquivo $originalName é muito grande (máximo 10MB).";
-            continue;
-        }
-        
-        $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'avi', 'mov'];
-        
-        if (!in_array($extension, $allowedExtensions)) {
-            $errors[] = "Tipo de arquivo não permitido: $originalName";
-            continue;
-        }
-        
-        $newName = uniqid() . "_" . $originalName;
-        $relativePath = "/assets/image/" . $newName;
-        $fullPath = $uploadDir . '/' . $newName;
-        
-        if (move_uploaded_file($tmpPath, $fullPath)) {
-            $mediaType = in_array($extension, ['mp4', 'avi', 'mov']) ? 'video' : 'image';
-            $mediaStmt->execute([$serviceId, $relativePath, $mediaType]);
-        } else {
-            $errors[] = "Erro ao fazer upload do arquivo: $originalName";
-        }
-    }
-}
-
-        // Handle new media upload
-        if (!empty($_FILES['media']['name']) && is_array($_FILES['media']['name'])) {
-            $mediaStmt = $pdo->prepare("INSERT INTO service_media (service_id, file_path, media_type) VALUES (?, ?, ?)");
-            
-            $uploadDir = __DIR__ . '/../assets';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            $fileCount = count($_FILES['media']['name']);
-            for ($i = 0; $i < $fileCount; $i++) {
-                if (empty($_FILES['media']['name'][$i]) || $_FILES['media']['error'][$i] !== UPLOAD_ERR_OK) {
-                    continue;
+            // Handle new media upload
+            if (!empty($_FILES['media']['name']) && is_array($_FILES['media']['name'])) {
+                $mediaStmt = $pdo->prepare("INSERT INTO service_media (service_id, file_path, media_type) VALUES (?, ?, ?)");
+                
+                $uploadDir = __DIR__ . '/../assets';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
                 }
                 
-                $originalName = basename($_FILES['media']['name'][$i]);
-                $tmpPath = $_FILES['media']['tmp_name'][$i];
-                $fileSize = $_FILES['media']['size'][$i];
-                
-                if ($fileSize > 10 * 1024 * 1024) {
-                    $errors[] = "Arquivo $originalName é muito grande (máximo 10MB).";
-                    continue;
-                }
-                
-                $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'avi', 'mov'];
-                
-                if (!in_array($extension, $allowedExtensions)) {
-                    $errors[] = "Tipo de arquivo não permitido: $originalName";
-                    continue;
-                }
-                
-                $newName = uniqid() . "_" . $originalName;
-                $relativePath = "/image/" . $newName;
-                $fullPath = $uploadDir . $relativePath;
-                
-                if (move_uploaded_file($tmpPath, $fullPath)) {
-                    $mediaType = in_array($extension, ['mp4', 'avi', 'mov']) ? 'video' : 'image';
-                    $mediaStmt->execute([$serviceId, $relativePath, $mediaType]);
-                } else {
-                    $errors[] = "Erro ao fazer upload do arquivo: $originalName";
+                $fileCount = count($_FILES['media']['name']);
+                for ($i = 0; $i < $fileCount; $i++) {
+                    if (empty($_FILES['media']['name'][$i]) || $_FILES['media']['error'][$i] !== UPLOAD_ERR_OK) {
+                        continue;
+                    }
+                    
+                    $originalName = basename($_FILES['media']['name'][$i]);
+                    $tmpPath = $_FILES['media']['tmp_name'][$i];
+                    $fileSize = $_FILES['media']['size'][$i];
+                    
+                    if ($fileSize > 10 * 1024 * 1024) {
+                        $errors[] = "Arquivo $originalName é muito grande (máximo 10MB).";
+                        continue;
+                    }
+                    
+                    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+                    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'avi', 'mov'];
+                    
+                    if (!in_array($extension, $allowedExtensions)) {
+                        $errors[] = "Tipo de arquivo não permitido: $originalName";
+                        continue;
+                    }
+                    
+                    $newName = uniqid() . "_" . $originalName;
+                    $relativePath = "/image/" . $newName;
+                    $fullPath = $uploadDir . $relativePath;
+                    
+                    if (move_uploaded_file($tmpPath, $fullPath)) {
+                        $mediaType = in_array($extension, ['mp4', 'avi', 'mov']) ? 'video' : 'image';
+                        $mediaStmt->execute([$serviceId, $relativePath, $mediaType]);
+                    } else {
+                        $errors[] = "Erro ao fazer upload do arquivo: $originalName";
+                    }
                 }
             }
-        }
 
-        if (empty($errors)) {
-            header('Location: ../view.php?id=' . $serviceId);
-            exit();
+            if (empty($errors)) {
+                $pdo->commit();
+                header('Location: ../view.php?id=' . $serviceId);
+                exit();
+            } else {
+                $pdo->rollBack();
+            }
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            $errors[] = "Erro ao atualizar serviço: " . $e->getMessage();
         }
     }
 } else {
@@ -340,43 +293,44 @@ if (!empty($_FILES['media']['name']) && is_array($_FILES['media']['name'])) {
     </div>
 
     <!-- Media Upload Section -->
-<div class="form-section">
-  <h3><i class="fas fa-images"></i> Galeria de Imagens/Vídeos</h3>
-</div>
+    <div class="form-section">
+      <h3><i class="fas fa-images"></i> Galeria de Imagens/Vídeos</h3>
+    </div>
 
-<div class="form-group">
-  <label>
-    <i class="fas fa-images"></i>
-    Mídia Existente
-  </label>
-  <div class="existing-media" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
-    <?php foreach ($existingMedia as $media): ?>
-      <div style="position: relative; width: 100px; height: 100px;">
-        <?php if ($media['media_type'] === 'image'): ?>
-            <img src="../assets<?= htmlspecialchars($media['file_path']) ?>"
-
-               style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 4px;">
-        <?php else: ?>
-          <video src="<?= htmlspecialchars($media['file_path']) ?>" 
-                 style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 4px;"
-                 controls></video>
-        <?php endif; ?>
-        <button type="button" 
-                onclick="this.parentNode.remove()" 
-                style="position: absolute; top: 2px; right: 2px; background: red; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 12px; line-height: 1; padding: 0;">
-          ×
-        </button>
-        <input type="hidden" name="keep_media[]" value="<?= $media['id'] ?>">
+    <div class="form-group">
+      <label>
+        <i class="fas fa-images"></i>
+        Mídia Existente
+      </label>
+      <div class="existing-media" id="existing-media" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+        <?php foreach ($existingMedia as $media): ?>
+          <div class="media-item" data-media-id="<?= $media['id'] ?>" style="position: relative; width: 100px; height: 100px;">
+            <?php if ($media['media_type'] === 'image'): ?>
+                <img src="../assets<?= htmlspecialchars($media['file_path']) ?>"
+                   style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 4px;">
+            <?php else: ?>
+              <video src="../assets<?= htmlspecialchars($media['file_path']) ?>" 
+                     style="width: 100%; height: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 4px;"
+                     controls></video>
+            <?php endif; ?>
+            <button type="button" 
+                    class="remove-media-btn"
+                    data-media-id="<?= $media['id'] ?>"
+                    style="position: absolute; top: 2px; right: 2px; background: red; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 12px; line-height: 1; padding: 0;">
+              ×
+            </button>
+          </div>
+        <?php endforeach; ?>
       </div>
-    <?php endforeach; ?>
-  </div>
+    </div>
 
     <div class="form-group">
       <label for="media">
         <i class="fas fa-upload"></i>
         Adicionar Novos Uploads (Imagens/Vídeos)
       </label>
-      <input type="file" name="media[]" id="media" accept="/image/*,/video/*" multiple>
+      <input type="file" name="media[]" id="media" accept="image/*,video/*" multiple>
+      
       
       <div id="preview" style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;"></div>
       <div class="help-text">
@@ -444,95 +398,95 @@ if (!empty($_FILES['media']['name']) && is_array($_FILES['media']['name'])) {
     chosenFeat.delete(f);
     inputFeat.focus();
   });
-    // Handle removal of existing media
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-media')) {
-            const mediaItem = e.target.closest('.media-item');
-            const mediaId = mediaItem.dataset.mediaId;
-            
-            // Add to deleted_media hidden field
-            const deletedField = document.getElementById('deleted_media');
-            const currentDeleted = deletedField.value ? deletedField.value.split(',') : [];
-            
-            // Only add if not already marked for deletion
-            if (!currentDeleted.includes(mediaId)) {
-                currentDeleted.push(mediaId);
-                deletedField.value = currentDeleted.join(',');
-            }
-            
-            // Remove from DOM
-            mediaItem.remove();
-        }
-    });
 
-  const mediaInput = document.getElementById('media');
-  const preview = document.getElementById('preview');
-  let fileCounter = 0;
-  const filesToUpload = new DataTransfer();
+  // Handle removal of existing media
+  const deletedMediaField = document.getElementById('deleted_media');
+  let deletedMediaIds = [];
 
-  mediaInput.addEventListener('change', function () {
-    Array.from(this.files).forEach(file => {
-      const previewItem = document.createElement('div');
-      previewItem.style.position = 'relative';
-      previewItem.style.width = '100px';
-      previewItem.style.height = '100px';
-      previewItem.dataset.fileId = fileCounter++;
-
-      if (file.type.startsWith('/image/')) {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = document.createElement('img');
-          img.src = e.target.result;
-          img.style.width = '100%';
-          img.style.height = '100%';
-          img.style.objectFit = 'cover';
-          img.style.border = '1px solid #ddd';
-          img.style.borderRadius = '4px';
-          previewItem.appendChild(img);
-        };
-        reader.readAsDataURL(file);
-      } else if (file.type.startsWith('/video/')) {
-        const video = document.createElement('video');
-        video.src = URL.createObjectURL(file);
-        video.style.width = '100%';
-        video.style.height = '100%';
-        video.style.objectFit = 'cover';
-        video.style.border = '1px solid #ddd';
-        video.style.borderRadius = '4px';
-        video.controls = true;
-        previewItem.appendChild(video);
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-media-btn')) {
+      e.preventDefault();
+      const mediaItem = e.target.closest('.media-item');
+      const mediaId = e.target.getAttribute('data-media-id');
+      
+      // Add to deleted media list
+      if (!deletedMediaIds.includes(mediaId)) {
+        deletedMediaIds.push(mediaId);
+        deletedMediaField.value = deletedMediaIds.join(',');
       }
+      
+      // Remove from DOM
+      mediaItem.remove();
+    }
+  });
+const mediaInput = document.getElementById('media');
+const preview = document.getElementById('preview');
 
-      const removeBtn = document.createElement('button');
-      removeBtn.type = 'button';
-      removeBtn.innerHTML = '×';
-      removeBtn.style.position = 'absolute';
-      removeBtn.style.top = '2px';
-      removeBtn.style.right = '2px';
-      removeBtn.style.background = 'red';
-      removeBtn.style.color = 'white';
-      removeBtn.style.border = 'none';
-      removeBtn.style.borderRadius = '50%';
-      removeBtn.style.width = '20px';
-      removeBtn.style.height = '20px';
-      removeBtn.style.cursor = 'pointer';
-      removeBtn.style.fontSize = '12px';
-      removeBtn.style.lineHeight = '1';
-      removeBtn.style.padding = '0';
+mediaInput.addEventListener('change', function () {
+  // Para cada arquivo selecionado...
+  Array.from(this.files).forEach((file, index) => {
+    const previewItem = document.createElement('div');
+    previewItem.style.position = 'relative';
+    previewItem.style.width = '100px';
+    previewItem.style.height = '100px';
+    previewItem.style.margin = '5px';
+    previewItem.dataset.fileIndex = index;
 
-      removeBtn.addEventListener('click', function () {
-        previewItem.remove();
-        // Remove from filesToUpload if needed
-      });
+    // Se for imagem, criar preview com FileReader
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.style.border = '1px solid #ddd';
+        img.style.borderRadius = '4px';
+        previewItem.appendChild(img);
+      };
+      reader.readAsDataURL(file);
 
-      previewItem.appendChild(removeBtn);
-      preview.appendChild(previewItem);
-      filesToUpload.items.add(file);
+    // Se for vídeo, criar preview com URL.createObjectURL
+    } else if (file.type.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = URL.createObjectURL(file);
+      video.style.width = '100%';
+      video.style.height = '100%';
+      video.style.objectFit = 'cover';
+      video.style.border = '1px solid #ddd';
+      video.style.borderRadius = '4px';
+      video.controls = true;
+      previewItem.appendChild(video);
+    }
+
+    // Botão para remover só o preview visual
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.innerHTML = '×';
+    removeBtn.style.position = 'absolute';
+    removeBtn.style.top = '2px';
+    removeBtn.style.right = '2px';
+    removeBtn.style.background = 'red';
+    removeBtn.style.color = 'white';
+    removeBtn.style.border = 'none';
+    removeBtn.style.borderRadius = '50%';
+    removeBtn.style.width = '20px';
+    removeBtn.style.height = '20px';
+    removeBtn.style.cursor = 'pointer';
+    removeBtn.style.fontSize = '12px';
+    removeBtn.style.lineHeight = '1';
+    removeBtn.style.padding = '0';
+
+    removeBtn.addEventListener('click', function () {
+      previewItem.remove(); // Remove só o preview da interface
     });
 
-    // Update the files in the input
-    mediaInput.files = filesToUpload.files;
+    previewItem.appendChild(removeBtn);
+    preview.appendChild(previewItem);
   });
+});
+
 })();
 </script>
 

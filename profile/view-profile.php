@@ -9,71 +9,49 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
-// Fetch user profile information
+// Fetch user profile
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
 $stmt->execute(['id' => $user_id]);
 $user = $stmt->fetch();
 
-// Hard-code current orders (simulating database fetch)
-$current_orders = [
-    [
-        'order_id' => 1,
-        'status' => 'current',
-        'service_title' => 'Website Design',
-        'price' => 200.00,
-        'created_at' => '2024-11-20',
-        'freelancer' => 'João Silva'
-    ],
-    [
-        'order_id' => 2,
-        'status' => 'current',
-        'service_title' => 'Mobile App Development',
-        'price' => 500.00,
-        'created_at' => '2024-11-18',
-        'freelancer' => 'Maria Santos'
-    ]
-];
+// Fetch current orders (pending or in_progress)
+$current_stmt = $pdo->prepare("
+    SELECT o.*, s.title AS service_title, u.username AS freelancer_name
+    FROM orders o
+    JOIN services s ON o.service_id = s.id
+    JOIN users u ON o.freelancer_id = u.id
+    WHERE o.client_id = :user_id AND o.status IN ('pending', 'in_progress')
+");
+$current_stmt->execute(['user_id' => $user_id]);
+$current_orders = $current_stmt->fetchAll();
 
-// Hard-code finished orders (simulating database fetch)
-$finished_orders = [
-    [
-        'order_id' => 3,
-        'status' => 'finished',
-        'service_title' => 'IT Consulting',
-        'price' => 150.00,
-        'created_at' => '2024-10-15',
-        'freelancer' => 'Carlos Pereira'
-    ],
-    [
-        'order_id' => 4,
-        'status' => 'finished',
-        'service_title' => 'Software Development',
-        'price' => 800.00,
-        'created_at' => '2024-09-20',
-        'freelancer' => 'Ana Costa'
-    ]
-];
-
+// Fetch finished orders (completed or refunded or cancelled)
+$finished_stmt = $pdo->prepare("
+    SELECT o.*, s.title AS service_title, u.username AS freelancer_name
+    FROM orders o
+    JOIN services s ON o.service_id = s.id
+    JOIN users u ON o.freelancer_id = u.id
+    WHERE o.client_id = :user_id AND o.status IN ('completed', 'refunded', 'cancelled')
+");
+$finished_stmt->execute(['user_id' => $user_id]);
+$finished_orders = $finished_stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Perfil | <?php echo htmlspecialchars($user['username']); ?></title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/profile.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <div class="page-wrapper">
+<div class="page-wrapper">
     <div class="view-profile">
         <?php include '../includes/nav.php'; ?>
-        
         <main class="main-container page-content">
             <div class="profile-container">
-                <!-- Profile Header -->
                 <div class="profile-hero">
                     <div class="profile-hero-content">
                         <div class="profile-avatar-section">
@@ -81,20 +59,14 @@ $finished_orders = [
                                 <?php if ($user['profile_picture']): ?>
                                     <img src="../uploads/<?php echo htmlspecialchars($user['profile_picture']); ?>" alt="Foto de Perfil">
                                 <?php else: ?>
-                                    <div class="avatar-placeholder">
-                                        <i class="fas fa-user"></i>
-                                    </div>
+                                    <div class="avatar-placeholder"><i class="fas fa-user"></i></div>
                                 <?php endif; ?>
-                                <div class="avatar-overlay">
-                                    <i class="fas fa-camera"></i>
-                                </div>
+                                <div class="avatar-overlay"><i class="fas fa-camera"></i></div>
                             </div>
                         </div>
-                        
                         <div class="profile-info">
                             <h1 class="profile-name"><?php echo htmlspecialchars($user['username']); ?></h1>
-                            <p class="profile-subtitle">Membro desde <?php echo date('F Y', strtotime($user['created_at'] ?? '2024-01-01')); ?></p>
-                            
+                            <p class="profile-subtitle">Membro desde <?php echo date('F Y', strtotime($user['created_at'])); ?></p>
                             <div class="profile-stats">
                                 <div class="stat-item">
                                     <span class="stat-number"><?php echo count($current_orders); ?></span>
@@ -110,169 +82,106 @@ $finished_orders = [
                                 </div>
                             </div>
                         </div>
-                        
                         <div class="profile-actions">
-                        <a href="edit-profile.php" class="profile-btn profile-btn-primary">
-                            <i class="fas fa-edit"></i>
-                        Editar Perfil
-                        </a>
+                            <a href="edit-profile.php" class="profile-btn profile-btn-primary">
+                                <i class="fas fa-edit"></i> Editar Perfil
+                            </a>
+                        </div>
                     </div>
-                    </div>
-
                 </div>
 
-
-                <!-- Orders Section -->
                 <div class="orders-section">
-                    <!-- Current Orders -->
+                    <!-- Active Orders -->
                     <div class="orders-category">
                         <div class="category-header">
-                            <h2>
-                                <i class="fas fa-clock"></i>
-                                Active Orders
-                            </h2>
+                            <h2><i class="fas fa-clock"></i> Active Orders</h2>
                             <span class="orders-count"><?php echo count($current_orders); ?> pedidos</span>
                         </div>
-                        
                         <div class="orders-grid">
-                            <?php foreach ($current_orders as $order): ?>
-                                <div class="order-card current-order">
-                                    <div class="order-header">
-                                        <div class="order-id">
-                                            <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                            <?php if (count($current_orders) === 0): ?>
+                                <p>Sem pedidos ativos de momento.</p>
+                            <?php else: ?>
+                                <?php foreach ($current_orders as $order): ?>
+                                    <div class="order-card current-order">
+                                        <div class="order-header">
+                                            <div class="order-id">
+                                                <span>#<?php echo str_pad($order['id'], 4, '0', STR_PAD_LEFT); ?></span>
+                                            </div>
+                                            <div class="order-status status-current">
+                                                <i class="fas fa-spinner fa-spin"></i> In progress
+                                            </div>
                                         </div>
-                                        <div class="order-status status-current">
-                                            <i class="fas fa-spinner fa-spin"></i>
-                                            In progress
+                                        <div class="order-content">
+                                            <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
+                                            <p class="freelancer-name">
+                                                <i class="fas fa-user"></i> <?php echo htmlspecialchars($order['freelancer_name']); ?>
+                                            </p>
+                                            <p class="order-date">
+                                                <i class="fas fa-calendar"></i> <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
+                                            </p>
+                                        </div>
+                                        <div class="order-footer">
+                                            <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
+                                            <a href="order-details.php?order_id=<?php echo $order['id']; ?>" class="details-btn">See details</a>
                                         </div>
                                     </div>
-                                    
-                                    <div class="order-content">
-                                        <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
-                                        <p class="freelancer-name">
-                                            <i class="fas fa-user"></i>
-                                            <?php echo htmlspecialchars($order['freelancer']); ?>
-                                        </p>
-                                        <p class="order-date">
-                                            <i class="fas fa-calendar"></i>
-                                            <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
-                                        </p>
-                                    </div>
-                                    
-                                    <div class="order-footer">
-                                        <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                            See details
-                                        </a>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        
-                        <div class="section-footer">
-                            <a href="current-orders.php" class="see-more-orders-btn">
-                                See current orders
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
 
                     <!-- Finished Orders -->
                     <div class="orders-category">
                         <div class="category-header">
-                            <h2>
-                                <i class="fas fa-check-circle"></i>
-                                Finished Orders
-                            </h2>
+                            <h2><i class="fas fa-check-circle"></i> Finished Orders</h2>
                             <span class="orders-count"><?php echo count($finished_orders); ?> pedidos</span>
                         </div>
-                        
                         <div class="orders-grid">
-                            <?php foreach ($finished_orders as $order): ?>
-                                <div class="order-card finished-order">
-                                    <div class="order-header">
-                                        <div class="order-id">
-                                            <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                            <?php if (count($finished_orders) === 0): ?>
+                                <p>Ainda não concluiu nenhum pedido.</p>
+                            <?php else: ?>
+                                <?php foreach ($finished_orders as $order): ?>
+                                    <div class="order-card finished-order">
+                                        <div class="order-header">
+                                            <div class="order-id">
+                                                <span>#<?php echo str_pad($order['id'], 4, '0', STR_PAD_LEFT); ?></span>
+                                            </div>
+                                            <div class="order-status status-finished">
+                                                <i class="fas fa-check"></i> Finished
+                                            </div>
                                         </div>
-                                        <div class="order-status status-finished">
-                                            <i class="fas fa-check"></i>
-                                            Finished
+                                        <div class="order-content">
+                                            <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
+                                            <p class="freelancer-name">
+                                                <i class="fas fa-user"></i> <?php echo htmlspecialchars($order['freelancer_name']); ?>
+                                            </p>
+                                            <p class="order-date">
+                                                <i class="fas fa-calendar"></i> <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
+                                            </p>
+                                        </div>
+                                        <div class="order-footer">
+                                            <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
+                                            <a href="order-details.php?order_id=<?php echo $order['id']; ?>" class="details-btn">See details</a>
                                         </div>
                                     </div>
-                                    
-                                    <div class="order-content">
-                                        <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
-                                        <p class="freelancer-name">
-                                            <i class="fas fa-user"></i>
-                                            <?php echo htmlspecialchars($order['freelancer']); ?>
-                                        </p>
-                                        <p class="order-date">
-                                            <i class="fas fa-calendar"></i>
-                                            <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
-                                        </p>
-                                    </div>
-                                    
-                                    <div class="order-footer">
-                                        <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                            See details
-                                        </a>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        
-                        <div class="section-footer">
-                            <a href="finished-orders.php" class="see-more-orders-btn">
-                                See finished orders
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
 
-                <!-- Logout Section -->
+                <!-- Logout -->
                 <div class="logout-section">
                     <form action="/account/logout-action.php" method="POST">
                         <button type="submit" class="btn btn-danger logout-btn">
-                            <i class="fas fa-sign-out-alt"></i>
-                            Terminar Sessão
+                            <i class="fas fa-sign-out-alt"></i> Terminar Sessão
                         </button>
                     </form>
                 </div>
             </div>
         </main>
-
         <?php include '../includes/footer.php'; ?>
-        </div>
     </div>
-
-    <script>
-        // Profile avatar hover effect
-        document.querySelector('.profile-avatar')?.addEventListener('click', function() {
-            // Add functionality to change profile picture
-            console.log('Change profile picture functionality');
-        });
-
-        // Smooth scroll to orders
-        document.querySelectorAll('.stat-item').forEach(item => {
-            item.addEventListener('click', function() {
-                document.querySelector('.orders-section').scrollIntoView({ 
-                    behavior: 'smooth' 
-                });
-            });
-        });
-
-        // Order card hover effects
-        document.querySelectorAll('.order-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-5px)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-            });
-        });
-    </script>
+</div>
 </body>
 </html>

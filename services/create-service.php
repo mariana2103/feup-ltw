@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mediaStmt = $pdo->prepare("INSERT INTO service_media (service_id, file_path, media_type) VALUES (?, ?, ?)");
             
             // Create upload directory if it doesn't exist
-            $uploadDir = __DIR__ . '/../assets/image/';
+            $uploadDir = __DIR__ . '/../assets';
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Generate unique filename
                 $newName = uniqid() . "_" . $originalName;
                 $relativePath = "/image/" . $newName; // Path stored in database
-                $fullPath = $uploadDir . $newName; // Full server path
+                $fullPath = $uploadDir . $relativePath; // Full server path
                 
                 // Move uploaded file
                 if (move_uploaded_file($tmpPath, $fullPath)) {
@@ -165,16 +165,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
     </div>
     <div class="form-group">
-      <label for="category_id"><i class="fas fa-tags"></i> Categoria</label>
-      <select name="category_id" id="category_id" required>
-        <option value="">-- Seleciona Categoria --</option>
-        <?php foreach ($categories as $cat): ?>
-          <option value="<?= $cat['id'] ?>" <?= (($cat['id'] == ($_POST['category_id'] ?? $categoryId)) ? 'selected' : '') ?>>
-            <?= htmlspecialchars($cat['name']) ?>
-          </option>
-        <?php endforeach; ?>
-      </select>
-    </div>
+  <label for="category_id"><i class="fas fa-tags"></i> Categoria</label>
+  <select name="category_id" id="category_id" required>
+    <option value="">-- Seleciona Categoria --</option>
+    <?php foreach ($categories as $cat): ?>
+      <option value="<?= $cat['id'] ?>" 
+        <?= (isset($_POST['category_id']) && $cat['id'] == $_POST['category_id']) ? 'selected' : '' ?>>
+        <?= htmlspecialchars($cat['name']) ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+</div>
 
     <!-- Pricing & Delivery Section -->
     <div class="form-section">
@@ -260,12 +261,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </main>
 
 <?php include '../includes/footer.php'; ?>
-
+<?php
+// [Previous PHP code remains exactly the same until the script section]
+?>
 <script>
-(function(){
-  // Feature tag picker with improved UX
+(function(){  // Feature tag picker with improved UX
   const inputFeat = document.getElementById('feature-input');
-  const tagsFeat  = document.getElementById('feature-tags');
+  const tagsFeat = document.getElementById('feature-tags');
   const chosenFeat = new Set();
   
   function addFeatTag(val) {
@@ -294,7 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   
   inputFeat.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
-      e.preventDefault(); 
+      e.preventDefault(); // This prevents form submission
       addFeatTag(inputFeat.value);
     }
   });
@@ -309,40 +311,119 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     inputFeat.focus();
   });
 
-  // File preview functionality - SIMPLIFIED
+  // Media upload and preview functionality
   const mediaInput = document.getElementById('media');
   const preview = document.getElementById('preview');
+  let filesArray = [];
 
-  mediaInput.addEventListener('change', () => {
-    preview.innerHTML = ''; // Clear previous previews
+  // Handle file selection - now adds files instead of replacing
+  mediaInput.addEventListener('change', function() {
+    // Add new files to existing array
+    const newFiles = Array.from(mediaInput.files);
     
-    Array.from(mediaInput.files).forEach(file => {
-      if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = document.createElement('img');
-          img.src = e.target.result;
-          img.style.width = '100px';
-          img.style.height = '100px';
-          img.style.objectFit = 'cover';
-          img.style.border = '2px solid #ddd';
-          img.style.borderRadius = '8px';
-          preview.appendChild(img);
-        };
-        reader.readAsDataURL(file);
-      } else if (file.type.startsWith('video/')) {
-        const video = document.createElement('video');
-        video.style.width = '100px';
-        video.style.height = '100px';
-        video.style.objectFit = 'cover';
-        video.style.border = '2px solid #ddd';
-        video.style.borderRadius = '8px';
-        video.controls = true;
-        video.src = URL.createObjectURL(file);
-        preview.appendChild(video);
+    // Filter out duplicates
+    newFiles.forEach(newFile => {
+      const isDuplicate = filesArray.some(
+        existingFile => 
+          existingFile.name === newFile.name && 
+          existingFile.size === newFile.size &&
+          existingFile.lastModified === newFile.lastModified
+      );
+      
+      if (!isDuplicate) {
+        filesArray.push(newFile);
       }
     });
+
+    // Update the file input
+    updateFileInput();
+    
+    // Refresh previews
+    refreshPreviews();
   });
+
+  // Update the actual file input with our files array
+  function updateFileInput() {
+    const dataTransfer = new DataTransfer();
+    filesArray.forEach(file => dataTransfer.items.add(file));
+    mediaInput.files = dataTransfer.files;
+  }
+
+  // Create preview for a single file
+  function createPreview(file, index) {
+    const previewItem = document.createElement('div');
+    previewItem.style.position = 'relative';
+    previewItem.style.width = '100px';
+    previewItem.style.height = '100px';
+    previewItem.style.margin = '5px';
+    previewItem.dataset.fileIndex = index;
+
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.style.border = '1px solid #ddd';
+        img.style.borderRadius = '4px';
+        previewItem.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    } 
+    else if (file.type.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = URL.createObjectURL(file);
+      video.style.width = '100%';
+      video.style.height = '100%';
+      video.style.objectFit = 'cover';
+      video.style.border = '1px solid #ddd';
+      video.style.borderRadius = '4px';
+      video.controls = true;
+      previewItem.appendChild(video);
+    }
+
+    // Remove button
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.innerHTML = '×';
+    removeBtn.style.position = 'absolute';
+    removeBtn.style.top = '2px';
+    removeBtn.style.right = '2px';
+    removeBtn.style.background = 'red';
+    removeBtn.style.color = 'white';
+    removeBtn.style.border = 'none';
+    removeBtn.style.borderRadius = '50%';
+    removeBtn.style.width = '20px';
+    removeBtn.style.height = '20px';
+    removeBtn.style.cursor = 'pointer';
+    removeBtn.style.fontSize = '12px';
+    removeBtn.style.lineHeight = '1';
+    removeBtn.style.padding = '0';
+
+    removeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const indexToRemove = parseInt(previewItem.dataset.fileIndex);
+      filesArray.splice(indexToRemove, 1);
+      updateFileInput();
+      refreshPreviews();
+    });
+
+    previewItem.appendChild(removeBtn);
+    return previewItem;
+  }
+
+  // Refresh all previews
+  function refreshPreviews() {
+    preview.innerHTML = '';
+    filesArray.forEach((file, index) => {
+      const previewItem = createPreview(file, index);
+      preview.appendChild(previewItem);
+    });
+  }
+
+  // [Drag and drop code remains the same...]
 })();
 </script>
 

@@ -29,8 +29,6 @@ if (!$service) {
 // Check if current user is the owner of this service
 $isOwner = isset($_SESSION['user_id']) && $_SESSION['user_id'] == $service['freelancer_id'];
 
-
-
 // Buscar todas as imagens do serviço
 $stmt = $pdo->prepare("
     SELECT file_path
@@ -230,25 +228,27 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     <?php else: ?>
                         <!-- Buyer Actions -->
                         <div class="action-buttons btn-container">
-                            <button class="btn-primary purchase-btn">
-                                <i class="fas fa-shopping-cart"></i>
-                                Comprar Agora
+                        <button class="btn-primary purchase-btn" onclick="openModal()">
+                            <i class="fas fa-shopping-cart"></i>
+                            Comprar Agora
                             </button>
 
-                    <a class="btn-secondary message-btn" href="services/service_chat.php?service_id=<?= $serviceId ?>">
-                        <i class="fas fa-envelope"></i>
-                        Enviar Mensagem
-                    </a>
-                </div>
+
+                            <a class="btn-secondary message-btn" href="services/service_chat.php?service_id=<?= $serviceId ?>">
+                                <i class="fas fa-envelope"></i>
+                                Enviar Mensagem
+                            </a>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="service-features">
                         <?php if (!empty($serviceFeatures)): ?>
-                        <?php foreach ($serviceFeatures as $feature): ?>
-                        <div class="feature-item">
-                            <i class="<?= htmlspecialchars($feature['feature_icon']) ?>"></i>
-                            <span><?= htmlspecialchars($feature['feature_text']) ?></span>
-                        </div>
-                        <?php endforeach; ?>
+                            <?php foreach ($serviceFeatures as $feature): ?>
+                            <div class="feature-item">
+                                <i class="<?= htmlspecialchars($feature['feature_icon']) ?>"></i>
+                                <span><?= htmlspecialchars($feature['feature_text']) ?></span>
+                            </div>
+                            <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -384,5 +384,32 @@ window.addEventListener('click', function(event) {
     }
 });
 </script>
+<!-- Order Modal -->
+<div id="orderModal" class="modal-overlay" style="display: none;">
+  <div class="modal-content">
+    <h2>Confirmar Encomenda</h2>
+    <form method="POST" action="orders/order-process.php">
+      <input type="hidden" name="service_id" value="<?= $serviceId ?>">
+
+      <label for="order_details">Detalhes adicionais para o freelancer:</label>
+      <textarea name="order_details" id="order_details" required></textarea>
+
+      <label for="payment_method">Método de pagamento:</label>
+      <select name="payment_method" id="payment_method" required>
+        <option value="mbway">MB Way</option>
+        <option value="paypal">PayPal</option>
+        <option value="card">Cartão de Crédito</option>
+      </select>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">Confirmar Compra</button>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
 </body>
 </html>
