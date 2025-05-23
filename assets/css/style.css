@@ -2281,8 +2281,8 @@ html, body {
   gap: 1rem;
 }
 
-.action-buttons.btn-primary,
-.action-buttons.btn-secondary {
+.action-buttons .btn-primary,
+.action-buttons .btn-secondary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2297,7 +2297,7 @@ html, body {
 }
 
 /* Botão “Comprar Agora” */
-.action-buttons.btn-primary {
+.action-buttons .btn-primary {
   background-color: #257693;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(28, 95, 119, 0.2);
@@ -2309,7 +2309,7 @@ html, body {
 }
 
 /* Botão “Enviar Mensagem” */
-.action-buttons.btn-secondary {
+.action-buttons .btn-secondary {
   background-color: #174d5f;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(137, 168, 178, 0.2);

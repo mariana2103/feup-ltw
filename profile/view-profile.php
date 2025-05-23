@@ -112,12 +112,13 @@ $finished_orders = [
                         </div>
                         
                         <div class="profile-actions">
-                            <a href="edit-profile.php" class="btn btn-primary">
-                                <i class="fas fa-edit"></i>
-                                Editar Perfil
-                            </a>
-                        </div>
+                        <a href="edit-profile.php" class="profile-btn profile-btn-primary">
+                            <i class="fas fa-edit"></i>
+                        Editar Perfil
+                        </a>
                     </div>
+                    </div>
+
                 </div>
 
 

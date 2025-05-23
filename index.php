@@ -66,7 +66,7 @@ require_once 'config.php';
           ?>
             <div class="service-item service-card--horizontal">
               <?php if ($service['image']): ?>
-                <img src="uploads/<?= htmlspecialchars($service['image']) ?>" alt="Service Image" class="service-image" />
+                <img src="assets/<?= htmlspecialchars($service['image']) ?>" alt="Service Image" class="service-image" />
               <?php else: ?>
                 <img src="assets/images/default-service.jpg" alt="Default Image" class="service-image" />
               <?php endif; ?>
