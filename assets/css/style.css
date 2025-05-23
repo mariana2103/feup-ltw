@@ -1741,7 +1741,7 @@ html, body {
 }
 
 .stars i.filled {
-  color: #f1c40f;
+  color: #f39c12;
 }
 
 .rating-text {
@@ -2551,4 +2551,33 @@ html, body {
 
 .carousel-slide.active {
   pointer-events: auto;
+}
+
+/* Modal do Chat */
+.chat-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.4);
+}
+.chat-modal-content {
+    background: #fff;
+    margin: 60px auto;
+    padding: 0;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 420px;
+    min-height: 480px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+    position: relative;
+}
+.chat-close {
+    position: absolute;
+    right: 16px;
+    top: 8px;
+    font-size: 2rem;
+    color: #888;
+    cursor: pointer;
+    z-index: 10;
 }
