@@ -106,7 +106,7 @@ $finished_orders = [
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-number">€<?php echo number_format(array_sum(array_column($finished_orders, 'price')), 0); ?></span>
-                                    <span class="stat-label">Total Gasto</span>
+                                    <span class="stat-label">Total</span>
                                 </div>
                             </div>
                         </div>
