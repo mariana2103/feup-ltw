@@ -29,13 +29,19 @@
 
         <!-- Foto de perfil do utilizador -->
         <div class="user-profile">
-        <a href="/profile/view-profile.php">
-          <?php if (isset($_SESSION['profile_picture']) && !empty($_SESSION['profile_picture'])): ?>
-            <img src="/uploads/<?= htmlspecialchars($_SESSION['profile_picture']) ?>" alt="User Image" class="user-avatar">
-          <?php else: ?>
-            <div class="default-avatar"></div>
-          <?php endif; ?>
-        </a>
+          <a href="<?php 
+            if (isset($_SESSION['is_seller']) && $_SESSION['is_seller']) {
+              echo '/profile/seller-dashboard.php';
+            } else {
+              echo '/profile/view-profile.php';
+            }
+          ?>">
+            <?php if (isset($_SESSION['profile_picture']) && !empty($_SESSION['profile_picture'])): ?>
+              <img src="/uploads/<?= htmlspecialchars($_SESSION['profile_picture']) ?>" alt="User Image" class="user-avatar">
+            <?php else: ?>
+              <div class="default-avatar"></div>
+            <?php endif; ?>
+          </a>
 
 
         </div>

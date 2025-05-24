@@ -95,7 +95,6 @@ CREATE TABLE IF NOT EXISTS favorites (
     UNIQUE(user_id, service_id)
 );
 
--- USERS
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -110,9 +109,12 @@ CREATE TABLE IF NOT EXISTS users (
     rating REAL DEFAULT 0.0,
     is_admin BOOLEAN DEFAULT 0,
     is_profile_complete BOOLEAN DEFAULT 0, -- para saber se já completou o perfil
+    location TEXT, -- nova coluna
+    birthdate DATE, -- nova coluna
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 
 
 -- CATEGORIES

@@ -9,8 +9,8 @@ if (!isset($_SESSION['user_id'])) {
 
 $userId = $_SESSION['user_id'];
 
-// Buscar os dados atuais do utilizador
-$stmt = $pdo->prepare("SELECT name, username, email, profile_picture FROM users WHERE id = ?");
+// Buscar os dados atuais do utilizador (ADICIONA location e date_of_birth)
+$stmt = $pdo->prepare("SELECT name, username, email, profile_picture, location, birthdate FROM users WHERE id = ?");
 $stmt->execute([$userId]);
 $user = $stmt->fetch();
 
@@ -34,7 +34,7 @@ if (!$user) {
         <div class="complete-profile-tittle">
             <h1 >Edit Your Profile</h1></div>
         <div class="complete-profile">
-            
+
 
             <form action="edit-profile-action.php" method="post" enctype="multipart/form-data" class="form-container">
                 <!-- Profile Picture -->
@@ -49,13 +49,13 @@ if (!$user) {
                 <label for="name">Name</label>
                 <!-- Name -->
                 <div class="form-group">
-                    
+
                     <input type="text" name="name" id="name" value="<?= htmlspecialchars($user['name']) ?>" required>
                 </div>
                 <label for="username">Username</label>
                 <!-- Username -->
                 <div class="form-group">
-                    
+
                     <input type="text" name="username" id="username" value="<?= htmlspecialchars($user['username']) ?>" required>
                 </div>
 
@@ -65,28 +65,36 @@ if (!$user) {
                     
                     <input type="email" name="email" id="email" value="<?= htmlspecialchars($user['email']) ?>" required>
                 </div>
-                <label for="current_password">Current Password <small></small></label>
-                <!-- Password (optional) -->
+
+                <!-- Location -->
+                <label for="location">Location</label>
                 <div class="form-group">
-                    
+                    <input type="text" name="location" id="location" value="<?= htmlspecialchars($user['location'] ?? '') ?>">
+                </div>
+
+                <!-- Date of Birth -->
+                <label for="date_of_birth">Date of Birth</label>
+                <div class="form-group">
+                    <input type="date" name="birthdate" id="date_of_birth" value="<?= htmlspecialchars($user['date_of_birth'] ?? '') ?>">
+                </div>
+
+                <!-- Password Fields -->
+                <label for="current_password">Current Password</label>
+                <div class="form-group">
                     <input type="password" name="current_password" id="current_password">
                 </div>
-                <label for="password">New Password <small>(leave blank to keep current)</small></label>
 
-                <!-- Password (optional) -->
+                <label for="password">New Password <small>(leave blank to keep current)</small></label>
                 <div class="form-group">
-                    
                     <input type="password" name="password" id="password">
                 </div>
-                <label for="confirm_password">Confirm New Password</label>
 
-                <!-- Confirm Password -->
+                <label for="confirm_password">Confirm New Password</label>
                 <div class="form-group">
-                    
                     <input type="password" name="confirm_password" id="confirm_password">
                 </div>
 
-                <!-- Display error message -->
+                <!-- Error -->
                 <?php if (isset($_SESSION['profile_error'])): ?>
                     <div class="form-error"><?= htmlspecialchars($_SESSION['profile_error']) ?></div>
                     <?php unset($_SESSION['profile_error']); ?>
