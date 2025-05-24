@@ -228,11 +228,10 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     <?php else: ?>
                         <!-- Buyer Actions -->
                         <div class="action-buttons btn-container">
-                        <button class="btn-primary purchase-btn" onclick="openModal()">
-                            <i class="fas fa-shopping-cart"></i>
-                            Comprar Agora
+                            <button class="btn-primary purchase-btn" onclick="openModal()">
+                                <i class="fas fa-shopping-cart"></i>
+                                Comprar Agora
                             </button>
-
 
                             <a class="btn-secondary message-btn" href="services/service_chat.php?service_id=<?= $serviceId ?>">
                                 <i class="fas fa-envelope"></i>
@@ -253,7 +252,6 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     </div>
                 </div>
             </div>
-            
             
             <!-- Related Services -->
             <?php if (!empty($relatedServices)): ?>
@@ -283,14 +281,6 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
         </div>
     </main>
     <?php include 'includes/footer.php'; ?>
-</div>
-
-<!-- Modal do Chat -->
-<div id="chatModal" class="chat-modal">
-    <div class="chat-modal-content">
-        <span class="chat-close" id="closeChatModal">&times;</span>
-        <iframe id="chatIframe" src="" frameborder="0" style="width:100%;height:400px;"></iframe>
-    </div>
 </div>
 
 <script>
@@ -333,57 +323,8 @@ document.querySelector('.purchase-btn')?.addEventListener('click', function() {
     // Add purchase logic here
     alert('Funcionalidade de compra será implementada');
 });
-
-// Message button functionality (abre modal tipo messenger)
-document.querySelector('.message-btn')?.addEventListener('click', function(e) {
-    e.preventDefault();
-    const chatModal = document.getElementById('chatModal');
-    const chatIframe = document.getElementById('chatIframe');
-    chatIframe.src = 'services/service_chat.php?service_id=<?= $serviceId ?>';
-    chatModal.style.display = 'block';
-});
-
-// Fechar modal ao clicar no X
-document.getElementById('closeChatModal').onclick = function() {
-    document.getElementById('chatModal').style.display = 'none';
-    document.getElementById('chatIframe').src = '';
-};
-
-// Fechar modal ao clicar fora do conteúdo
-window.onclick = function(event) {
-    const modal = document.getElementById('chatModal');
-    if (event.target === modal) {
-        modal.style.display = 'none';
-        document.getElementById('chatIframe').src = '';
-    }
-};
-
-// Chat modal functionality
-const chatModal = document.getElementById('chatModal');
-const closeChatModal = document.getElementById('closeChatModal');
-
-document.querySelectorAll('.message-btn').forEach(button => {
-    button.addEventListener('click', function() {
-        const freelancerId = this.getAttribute('data-freelancer-id');
-        const serviceId = this.getAttribute('data-service-id');
-        const chatUrl = `services/service_chat.php?service_id=${serviceId}&freelancer_id=${freelancerId}`;
-        
-        document.getElementById('chatIframe').src = chatUrl;
-        chatModal.style.display = 'block';
-    });
-});
-
-closeChatModal.addEventListener('click', function() {
-    chatModal.style.display = 'none';
-});
-
-// Close modal when clicking outside of it
-window.addEventListener('click', function(event) {
-    if (event.target == chatModal) {
-        chatModal.style.display = 'none';
-    }
-});
 </script>
+
 <!-- Order Modal -->
 <div id="orderModal" class="modal-overlay" style="display: none;">
   <div class="modal-content">
@@ -408,8 +349,6 @@ window.addEventListener('click', function(event) {
     </form>
   </div>
 </div>
-
-
 
 </body>
 </html>

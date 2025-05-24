@@ -3,13 +3,13 @@ session_start();
 require_once '../config.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
+    header("Location: ../account/login.php");
     exit();
 }
 
 $userId = $_SESSION['user_id'];
 
-// Obter dados do formulário
+// Get form data (remove password fields)
 $name = trim($_POST['name'] ?? '');
 $username = trim($_POST['username'] ?? '');
 $email = trim($_POST['email'] ?? '');
@@ -19,8 +19,8 @@ $confirmPassword = $_POST['confirm_password'] ?? '';
 $location = trim($_POST['location'] ?? '');
 $birthdate = trim($_POST['birthdate'] ?? '');  // Assumindo formato YYYY-MM-DD
 
-if ($password !== '' && $password !== $confirmPassword) {
-    $_SESSION['profile_error'] = "As passwords não coincidem.";
+if (empty($name) || empty($username) || empty($email)) {
+    $_SESSION['profile_error'] = "Todos os campos são obrigatórios.";
     header("Location: edit-profile.php");
     exit();
 }
@@ -123,8 +123,10 @@ try {
 
     header("Location: /view-profile.php");
     exit();
+    
 } catch (PDOException $e) {
-    $_SESSION['profile_error'] = "Erro ao atualizar o perfil: " . $e->getMessage();
-    header("Location: /edit-profile.php");
+    $_SESSION['profile_error'] = "Erro ao atualizar o perfil. Por favor, tente novamente.";
+    header("Location: edit-profile.php");
     exit();
 }
+?>

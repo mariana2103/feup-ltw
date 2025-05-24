@@ -3,7 +3,7 @@ session_start();
 require_once '../config.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: register.php");
+    header("Location: ../account/login.php");
     exit();
 }
 
@@ -25,6 +25,25 @@ if (!$user) {
     <meta charset="UTF-8">
     <title>Edit Profile | Freelance Marketplace</title>
     <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .btn-secondary {
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 180px;
+            white-space: nowrap;
+            background: #89A8B2;
+            color: white;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background: #7a9ba6;
+        }
+    </style>
 </head>
 <body>
 <div class="page-wrapper">
@@ -99,6 +118,17 @@ if (!$user) {
                     <div class="form-error"><?= htmlspecialchars($_SESSION['profile_error']) ?></div>
                     <?php unset($_SESSION['profile_error']); ?>
                 <?php endif; ?>
+
+                <!-- Display success message -->
+                <?php if (isset($_SESSION['profile_success'])): ?>
+                    <div class="form-success"><?= htmlspecialchars($_SESSION['profile_success']) ?></div>
+                    <?php unset($_SESSION['profile_success']); ?>
+                <?php endif; ?>
+
+                <!-- Change Password Button -->
+                <div class="form-group">
+                    <a href="change-password.php" class="btn-secondary">Change Password</a>
+                </div>
 
                 <!-- Submit -->
                 <div class="form-group">
