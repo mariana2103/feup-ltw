@@ -66,7 +66,12 @@ $finished_orders = $finished_stmt->fetchAll();
                         </div>
                         <div class="profile-info">
                             <h1 class="profile-name"><?php echo htmlspecialchars($user['username']); ?></h1>
-                            <p class="profile-subtitle">Membro desde <?php echo date('F Y', strtotime($user['created_at'])); ?></p>
+                            <p class="profile-subtitle">Membro desde <?php echo date('F Y', strtotime($user['created_at'] ?? '2024-01-01')); ?></p>
+                            <p class="profile-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <?php echo !empty($user['location']) ? htmlspecialchars($user['location']) : 'Localização não definida'; ?>
+                            </p>
+
                             <div class="profile-stats">
                                 <div class="stat-item">
                                     <span class="stat-number"><?php echo count($current_orders); ?></span>

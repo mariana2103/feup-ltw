@@ -837,13 +837,6 @@ html, body {
   border-color: #257693;  /* Blue border when checked */
 }
 
-.complete-profile .role-group label {
-  color: #257693;
-  display: inline-block;
-  margin-left: 5%; /* Space between checkbox and label */
-  margin-right: 20px; /* Increased space between checkbox and label */
-  
-}
 
 /* Error message */
 .complete-profile .form-error {
@@ -1054,13 +1047,13 @@ html, body {
   color: #FAF6F4;
   margin: 0 0 0 0;
 }
-.view-profile .profile-subtitle{
+.view-profile .profile-subtitle, .view-profile .profile-location{
   margin: 0 0 10px 0;
 
 
 }
 
-.view-profile .profile-subtitle {
+.view-profile .profile-subtitle, .view-profile .profile-location{
   font-size: 1.1rem;
   color: rgba(250, 246, 244, 0.8);
 }
@@ -1330,7 +1323,7 @@ html, body {
 
 .view-profile .logout-btn {
   display: inline-block;
-  padding: 2vh 2vw;
+  padding: 1vh 1vw;
   background-color: rgba(184, 211, 221, 0.65);
   color: #257693;
   border: none;
@@ -1376,7 +1369,7 @@ html, body {
   transition: background-color 0.3s ease;
   text-decoration: none;
   font-weight: bold;
-  font-size: 2vh;
+  font-size: 2.5vh;
 }
 
 .view-profile .see-more-orders-btn:hover {
@@ -3691,12 +3684,49 @@ html, body {
   border-color: #257693;
 }
 
+.complete-profile .role-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px; /* spacing between label and checkbox */
+  margin-top: 20px;
+}
+
+
+/* Label styling */
+label[for="date_of_birth"] {
+  
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #257693;
+  font-size: 14px;
+}
+
+/* Input date styling */
+input[type="date"] {
+  width: 92%;
+padding: 14px 18px;
+font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #333;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+input[type="date"]:focus {
+  border-color: #257693;
+  box-shadow: 0 0 0 2px rgba(37, 118, 147, 0.2);
+  outline: none;
+}
+
 .complete-profile .role-group label {
   color: #257693;
-  display: inline-block;
-  margin-left: 5%;
-  margin-right: 20px;
+  text-align: center;
+  margin: 0;
 }
+
 
 /* Submit button */
 .complete-profile .form-group button {
@@ -3789,7 +3819,7 @@ font-weight: 600;
 }
 
 /* Título */
-.become-seller h2 {
+.become-seller-tittle{
   text-align: center;
   color: #257693;
   font-size: 2.5rem;

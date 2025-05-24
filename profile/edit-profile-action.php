@@ -13,6 +13,11 @@ $userId = $_SESSION['user_id'];
 $name = trim($_POST['name'] ?? '');
 $username = trim($_POST['username'] ?? '');
 $email = trim($_POST['email'] ?? '');
+$currentPassword = $_POST['current_password'] ?? '';
+$password = $_POST['password'] ?? '';
+$confirmPassword = $_POST['confirm_password'] ?? '';
+$location = trim($_POST['location'] ?? '');
+$birthdate = trim($_POST['birthdate'] ?? '');  // Assumindo formato YYYY-MM-DD
 
 if (empty($name) || empty($username) || empty($email)) {
     $_SESSION['profile_error'] = "Todos os campos são obrigatórios.";
@@ -20,31 +25,103 @@ if (empty($name) || empty($username) || empty($email)) {
     exit();
 }
 
-// Handle profile picture upload (if provided)
-$profile_picture_path = null;
-if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
-    $upload_dir = '../uploads/';
-    $file_extension = pathinfo($_FILES['profile_picture']['name'], PATHINFO_EXTENSION);
-    $new_filename = 'profile_' . $userId . '_' . time() . '.' . $file_extension;
-    $upload_path = $upload_dir . $new_filename;
-    
-    if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $upload_path)) {
-        $profile_picture_path = $new_filename;
+// Upload da imagem de perfil (opcional)
+$profilePicturePath = null;
+if (!empty($_FILES['profile_picture']['name'])) {
+    $targetDir = "../uploads/profile_pictures/";
+    if (!is_dir($targetDir)) {
+        mkdir($targetDir, 0777, true);
     }
+
+    $fileName = basename($_FILES["profile_picture"]["name"]);
+    $targetFile = $targetDir . uniqid() . "_" . $fileName;
+    $imageFileType = strtolower(pathinfo($targetFile, PATHINFO_EXTENSION));
+
+    $check = getimagesize($_FILES["profile_picture"]["tmp_name"]);
+    if ($check === false) {
+        $_SESSION['profile_error'] = "O ficheiro selecionado não é uma imagem válida.";
+        header("Location: /edit-profile.php");
+        exit();
+    }
+
+    if (!move_uploaded_file($_FILES["profile_picture"]["tmp_name"], $targetFile)) {
+        $_SESSION['profile_error'] = "Erro ao carregar a imagem.";
+        header("Location: /edit-profile.php");
+        exit();
+    }
+
+    $profilePicturePath = $targetFile;
 }
 
-// Update user data
-try {
-    if ($profile_picture_path) {
-        $stmt = $pdo->prepare("UPDATE users SET name = ?, username = ?, email = ?, profile_picture = ? WHERE id = ?");
-        $stmt->execute([$name, $username, $email, $profile_picture_path, $userId]);
-    } else {
-        $stmt = $pdo->prepare("UPDATE users SET name = ?, username = ?, email = ? WHERE id = ?");
-        $stmt->execute([$name, $username, $email, $userId]);
+// Construir dinamicamente a query
+$fieldsToUpdate = [];
+$params = [];
+
+if ($name !== '') {
+    $fieldsToUpdate[] = "name = ?";
+    $params[] = $name;
+}
+if ($username !== '') {
+    $fieldsToUpdate[] = "username = ?";
+    $params[] = $username;
+}
+if ($email !== '') {
+    $fieldsToUpdate[] = "email = ?";
+    $params[] = $email;
+}
+if ($location !== '') {
+    $fieldsToUpdate[] = "location = ?";
+    $params[] = $location;
+}
+if ($birthdate !== '') {
+    $fieldsToUpdate[] = "birthdate = ?";
+    $params[] = $birthdate;
+}
+if ($profilePicturePath) {
+    $fieldsToUpdate[] = "profile_picture = ?";
+    $params[] = $profilePicturePath;
+}
+if ($password !== '') {
+    if (empty($currentPassword)) {
+        $_SESSION['profile_error'] = "Para alterar a password, tens de introduzir a password atual.";
+        header("Location: /edit-profile.php");
+        exit();
     }
-    
-    $_SESSION['profile_success'] = "Perfil atualizado com sucesso!";
-    header("Location: edit-profile.php");
+
+    $stmt = $pdo->prepare("SELECT password_hash FROM users WHERE id = ?");
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+        $_SESSION['profile_error'] = "Password atual incorreta.";
+        header("Location: /edit-profile.php");
+        exit();
+    }
+
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+    $fieldsToUpdate[] = "password_hash = ?";
+    $params[] = $hashedPassword;
+}
+
+if (empty($fieldsToUpdate)) {
+    $_SESSION['profile_error'] = "Nenhum campo foi alterado.";
+    header("Location: /edit-profile.php");
+    exit();
+}
+
+$sql = "UPDATE users SET " . implode(", ", $fieldsToUpdate) . " WHERE id = ?";
+$params[] = $userId;
+
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    if ($profilePicturePath) {
+        // Opcional: atualizar sessão com o caminho da imagem, se usares
+        $_SESSION['profile_picture'] = str_replace('../assets', '', $profilePicturePath);
+    }
+
+    header("Location: /view-profile.php");
     exit();
     
 } catch (PDOException $e) {
