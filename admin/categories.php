@@ -42,31 +42,45 @@ $categories = $stmt->fetchAll();
 <body>
 <?php include '../includes/nav.php'; ?>
 
-<main class="main-container">
-    <h1>Manage Categories</h1>
+<main class="main-container admin-categories">
+  <h1 class="section-title">Manage Categories</h1>
 
-    <form method="POST" action="">
-        <input type="text" name="new_category" placeholder="New category name">
-        <button type="submit">Add Category</button>
-    </form>
+  <form method="POST" action="" class="category-form">
+    <input type="text" name="new_category" placeholder="New category name" required>
+    <button type="submit" class="btn1">Add Category</button>
+  </form>
 
-    <?php if (!empty($errors)): ?>
-        <div class="form-error">
-            <?php foreach ($errors as $e): ?>
-                <p><?= htmlspecialchars($e) ?></p>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-
-    <ul>
-        <?php foreach ($categories as $cat): ?>
-            <li>
-                <?= htmlspecialchars($cat['name']) ?>
-                <a href="?delete=<?= $cat['id'] ?>" onclick="return confirm('Are you sure?')">[Delete]</a>
-            </li>
+  <?php if (!empty($errors)): ?>
+    <div class="alert-msg">
+        <?php foreach ($errors as $e): ?>
+            <p><?= htmlspecialchars($e) ?></p>
         <?php endforeach; ?>
-    </ul>
+    </div>
+  <?php endif; ?>
+
+  <table class="styled-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Category Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($categories as $index => $cat): ?>
+        <tr>
+          <td><?= $index + 1 ?></td>
+          <td><?= htmlspecialchars($cat['name']) ?></td>
+          <td>
+            <a href="?delete=<?= $cat['id'] ?>" class="action-btn danger" onclick="return confirm('Are you sure?')">Delete</a>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
 </main>
+
+
 
 <?php include '../includes/footer.php'; ?>
 </body>
