@@ -60,14 +60,18 @@ $stmt->execute([$serviceId]);
 $serviceFeatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Buscar serviços relacionados
-$stmt = $pdo->prepare("
-    SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
-    FROM services s
-    JOIN users u ON s.freelancer_id = u.id
-    LEFT JOIN service_media sm ON s.id = sm.service_id
-    WHERE s.category_id = ? AND s.id != ?
-    ORDER BY RANDOM()
-    LIMIT 4
+$stmt = $pdo->prepare("SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
+FROM services s
+JOIN users u ON s.freelancer_id = u.id
+LEFT JOIN (
+    SELECT service_id, MIN(file_path) AS file_path
+    FROM service_media
+    GROUP BY service_id
+) sm ON s.id = sm.service_id
+WHERE s.category_id = ? AND s.id != ?
+ORDER BY RANDOM()
+LIMIT 4
+
 ");
 $stmt->execute([$service['category_id'], $serviceId]);
 $relatedServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -83,10 +87,11 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
         $checkStmt->execute([$serviceId, $_SESSION['user_id']]);
         
         if (!$checkStmt->fetch()) {
-            $stmt = $pdo->prepare("
-                INSERT INTO reviews (service_id, user_id, rating, comment, created_at)
-                VALUES (?, ?, ?, ?, NOW())
-            ");
+            $insertStmt = $pdo->prepare("
+            INSERT INTO reviews (service_id, user_id, rating, comment, created_at)
+            VALUES (?, ?, ?, ?, datetime('now'))
+        ");
+        
             $stmt->execute([$serviceId, $_SESSION['user_id'], $rating, $comment]);
         }
         header("Location: view.php?id=" . $serviceId);
@@ -102,6 +107,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/carousel.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
 </head>
 <body>
 <div class="page-wrapper">
@@ -178,10 +184,14 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                             
                             <?php if (!$isOwner): ?>
                                 <!-- Submit rating link/button -->
-                                <a href="submit_rating.php" class="btn btn-link">
+                                <a 
+                                href="/services/ratings.php?serviceId=<?= (int)$serviceId ?>" 
+                                class="btn btn-link"
+                                >
                                     Submeter Avaliação
                                 </a>
                             <?php endif; ?>
+
                         </div>
 
                     </div>
@@ -219,7 +229,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                                 Editar Serviço
                             </a>
 
-                            <a href="freelancer/orders.php?service_id=<?= $serviceId ?>" class="btn-secondary orders-btn">
+                            <a href="services/seller-selection.php?service_id=<?= $serviceId ?>" class="btn-secondary orders-btn">
                                 <i class="fas fa-list-alt"></i>
                                 Ver Encomendas
                             </a>
@@ -228,12 +238,21 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     <?php else: ?>
                         <!-- Buyer Actions -->
                         <div class="action-buttons btn-container">
-                            <button class="btn-primary purchase-btn" onclick="openModal()">
-                                <i class="fas fa-shopping-cart"></i>
-                                Comprar Agora
-                            </button>
+                            <?php if (isset($_SESSION['user_id'])): ?>
+                                <a href="orders/order-process.php?service_id=<?= $serviceId ?>" class="btn-primary purchase-btn">
+    <i class="fas fa-shopping-cart"></i>
+    Comprar Agora
+</a>
 
-                            <a class="btn-secondary message-btn" href="services/service_chat.php?service_id=<?= $serviceId ?>">
+                            <?php else: ?>
+                                <a href="login.php" class="btn-primary purchase-btn">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    Login para Comprar
+                                </a>
+                            <?php endif; ?>
+
+                            <!-- If the user is a client -->
+                            <a class="btn-secondary message-btn" href="services/chat.php?service_id=<?= $serviceId ?>">
                                 <i class="fas fa-envelope"></i>
                                 Enviar Mensagem
                             </a>
@@ -317,38 +336,6 @@ function currentSlide(index) {
     currentSlideIndex = index - 1;
     showSlide(currentSlideIndex);
 }
-
-// Purchase button functionality (for buyers only)
-document.querySelector('.purchase-btn')?.addEventListener('click', function() {
-    // Add purchase logic here
-    alert('Funcionalidade de compra será implementada');
-});
-</script>
-
-<!-- Order Modal -->
-<div id="orderModal" class="modal-overlay" style="display: none;">
-  <div class="modal-content">
-    <h2>Confirmar Encomenda</h2>
-    <form method="POST" action="orders/order-process.php">
-      <input type="hidden" name="service_id" value="<?= $serviceId ?>">
-
-      <label for="order_details">Detalhes adicionais para o freelancer:</label>
-      <textarea name="order_details" id="order_details" required></textarea>
-
-      <label for="payment_method">Método de pagamento:</label>
-      <select name="payment_method" id="payment_method" required>
-        <option value="mbway">MB Way</option>
-        <option value="paypal">PayPal</option>
-        <option value="card">Cartão de Crédito</option>
-      </select>
-
-      <div class="modal-actions">
-        <button type="submit" class="btn-primary">Confirmar Compra</button>
-        <button type="button" class="btn-secondary" onclick="closeModal()">Cancelar</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 </body>
 </html>

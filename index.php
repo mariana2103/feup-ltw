@@ -55,12 +55,21 @@ require_once 'config.php';
         <div class="section-title">Popular Services</div>
         <div class="responsive-service-list">
           <?php
-          $stmt = $pdo->query("SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
-                               FROM services s
-                               JOIN users u ON s.freelancer_id = u.id
-                               LEFT JOIN service_media sm ON s.id = sm.service_id
-                               ORDER BY s.created_at DESC
-                               LIMIT 12");
+            $stmt = $pdo->query("
+            SELECT s.id, s.title, s.price, u.username,
+                  (
+                    SELECT sm.file_path
+                    FROM service_media sm
+                    WHERE sm.service_id = s.id AND sm.media_type = 'image'
+                    ORDER BY sm.created_at ASC, sm.id ASC
+                    LIMIT 1
+                  ) AS image
+            FROM services s
+            JOIN users u ON s.freelancer_id = u.id
+            ORDER BY s.created_at DESC
+            LIMIT 12
+            ");
+
 
           while ($service = $stmt->fetch()):
           ?>

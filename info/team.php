@@ -1,32 +1,48 @@
+<?php
+session_start();
+require_once '../config.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Meet Our Team</title>
-  <style>
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Team - FreeLynk</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style></style>
 </head>
 <body>
-  <div class="container">
-    <h1>Meet Our Team</h1>
-    <div class="team-grid">
-      <?php
-        $team = [
-          ["name" => "Mariana", "role" => "Project Manager", "image" => "images/mariana.jpg"],
-          ["name" => "Tomás", "role" => "Backend Developer", "image" => "images/tomas.jpg"],
-          ["name" => "Joana", "role" => "Frontend Developer", "image" => "images/joana.jpg"],
-          ["name" => "Rui", "role" => "UI/UX Designer", "image" => "images/rui.jpg"],
-        ];
+<div class="page-wrapper">
+<?php include '../includes/nav.php'; ?>
+<main class="main-container page-content">
+<div class="freelynk-about-wrapper">
+<header class="info-header">
+<h1>Meet Our Team</h1>
+<p>The passionate minds behind FreeLynk, dedicated to connecting talent with opportunity and building the future of freelance work.</p>
+</header>
+<div class="info-container">
+  <h2>The FreeLynk Team</h2>
 
-        foreach ($team as $member) {
-          echo "<div class='member-card'>
-                  <img src='{$member['image']}' alt='{$member['name']}'>
-                  <div class='member-name'>{$member['name']}</div>
-                  <div class='member-role'>{$member['role']}</div>
-                </div>";
-        }
-      ?>
-    </div>
-  </div>
+  <section class="info-section"" id="beatriz">
+    <h3>Beatriz</h3>
+
+  </section>
+
+  <section class="info-section" id="rodrigo-rocha">
+    <h3>Rodrigo Rocha</h3>
+
+
+  </section>
+
+  <section class="info-section" id="marian-almeida">
+    <h3>Marians Almeida</h3>
+
+  </section>
+
+
+</div>
+</div>
+</div>
+<?php include '../includes/footer.php'; ?>
 </body>
-</
+</html>

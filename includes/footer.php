@@ -1,15 +1,34 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../config.php';
+
+// O resto do código, por exemplo:
+
+$userId = $_SESSION['user_id'] ?? 0;
+$isSeller = false;
+
+if ($userId) {
+    $stmt = $pdo->prepare("SELECT role FROM users WHERE id = ?");
+    $stmt->execute([$userId]);
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($result && $result['role'] === 'seller') {
+        $isSeller = true;
+    }
+}
 
 
-// Determine the base path for links
+// Definir $base_path dependendo do ficheiro atual
 $base_path = '../';
-// If this is being included from a file that's already in a subfolder, adjust accordingly
 if (strpos($_SERVER['PHP_SELF'], '/account/') !== false || 
     strpos($_SERVER['PHP_SELF'], '/admin/') !== false ||
     strpos($_SERVER['PHP_SELF'], '/services/') !== false) {
     $base_path = '../../';
 }
 ?>
+
 
 <footer class="footer">
   <div class="footer-container">
@@ -30,12 +49,19 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
     </div>
     
     <div class="footer-section">
-      <h3>For Freelancers</h3>
-      <ul>
-        <li><a href="<?php echo $base_path; ?>/profile/seller_setup.php">Become a Seller</a></li>
-        <li><a href="<?php echo $base_path; ?>/info/community.php">Community</a></li>
-      </ul>
-    </div>
+  <h3>For Freelancers</h3>
+  <ul>
+    <li>
+      <?php if ($isSeller): ?>
+        <a href="<?php echo $base_path; ?>/profile/seller-dashboard.php">Your Seller Profile</a>
+      <?php else: ?>
+        <a href="<?php echo $base_path; ?>/account/become-seller.php">Become a Seller</a>
+      <?php endif; ?>
+    </li>
+    <li><a href="<?php echo $base_path; ?>/info/membership.php">Membership</a></li>
+  </ul>
+</div>
+
     
     <div class="footer-section">
       <h3>Connect With Us</h3>

@@ -1,3 +1,8 @@
+<?php
+session_start();
+require_once '../config.php';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,7 +47,7 @@
             </section>
 
             <section class="info-section" id="community">
-                <h2>Our Community</h2>
+                <h2>Our Community </h2>
                 <p>
                     We believe in fostering a trusted and supportive environment where creativity thrives. Our community is built on transparency, constructive feedback, and mutual respect, helping everyone grow both personally and professionally.
                 </p>
@@ -64,7 +69,7 @@
             </section>
         </div>
         </div>
-      
+        </div>
     
     <?php include '../includes/footer.php'; ?>
 </body>

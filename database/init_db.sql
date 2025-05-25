@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS orders (
     delivered_files TEXT, -- JSON array of delivered file paths
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
     FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT,
     FOREIGN KEY (freelancer_id) REFERENCES users(id) ON DELETE CASCADE
@@ -134,6 +136,7 @@ CREATE TABLE IF NOT EXISTS services (
     description TEXT NOT NULL,
     price DECIMAL(10,2) NOT NULL,
     delivery_time INTEGER NOT NULL, -- in days
+    ALTER TABLE services ADD COLUMN promoted BOOLEAN DEFAULT 0
     status TEXT DEFAULT 'active' CHECK (status IN ('active', 'paused', 'completed')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

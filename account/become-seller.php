@@ -27,14 +27,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Seleciona pelo menos uma categoria favorita.";
     }
 
-    // Remove duplicados
+    // Remove erros duplicados, caso existam
     $errors = array_unique($errors);
 
     if (empty($errors)) {
-        // Prepara dados para BD
+        // Prepara dados para BD: transforma arrays em strings CSV
         $skillsCsv = implode(',', array_map('trim', $skillsArr));
         $catsCsv   = implode(',', array_map('intval', $catsArr));
 
+        // Atualiza role para seller e outras colunas
         $sql = "UPDATE users
                    SET role = 'seller',
                        bio = ?,
@@ -46,12 +47,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$bio, $skillsCsv, $catsCsv, $userId]);
 
-        // Atualiza sessão e redireciona
+        // Atualiza variável de sessão para refletir status de vendedor
         $_SESSION['is_seller'] = true;
-        header("Location: ../account/seller-dashboard.php");
+
+        // Redireciona para o dashboard do vendedor
+        header("Location: ../profile/seller-dashboard.php");
         exit();
     }
 }
+
+// Se GET ou erros: carrega categorias para mostrar no formulário
+$catsStmt = $pdo->query("SELECT id, name FROM categories ORDER BY name");
+$categoriesList = $catsStmt->fetchAll(PDO::FETCH_ASSOC);
+?>
 
 // GET ou erros: carrega categorias
 $catsStmt = $pdo->query("SELECT id, name FROM categories ORDER BY name");

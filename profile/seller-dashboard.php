@@ -14,111 +14,75 @@ $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
 $stmt->execute(['id' => $user_id]);
 $user = $stmt->fetch();
 
-// Hard-code current orders (simulating database fetch)
-$current_orders = [
-    [
-        'order_id' => 1,
-        'status' => 'current',
-        'service_title' => 'Website Design',
-        'price' => 200.00,
-        'created_at' => '2024-11-20',
-        'buyer' => 'Pedro Costa',
-        'deadline' => '2024-12-05'
-    ],
-    [
-        'order_id' => 2,
-        'status' => 'current',
-        'service_title' => 'Mobile App Development',
-        'price' => 500.00,
-        'created_at' => '2024-11-18',
-        'buyer' => 'Sofia Mendes',
-        'deadline' => '2024-12-15'
-    ]
-];
+// Fetch current orders from database
+$stmt = $pdo->prepare("
+    SELECT o.id as order_id, o.status, o.created_at, o.delivery_date, o.amount as price,
+           s.title as service_title, s.delivery_time as delivery_time,
+           u.username as buyer_name
+    FROM orders o
+    JOIN services s ON o.service_id = s.id
+    JOIN users u ON o.client_id = u.id
+    WHERE s.freelancer_id = :client_id AND o.status IN ('pending', 'in_progress', 'active')
+    ORDER BY o.created_at DESC
+");
+$stmt->execute(['client_id' => $user_id]);
+$current_orders = $stmt->fetchAll();
+foreach ($current_orders as &$order) {
+    // Supondo que delivery_time está em dias
+    $created_at = new DateTime($order['created_at']);
+    $created_at->modify('+' . intval($order['delivery_time']) . ' days');
+    $order['deadline'] = $created_at->format('Y-m-d');
+}
+unset($order); // boa prática para evitar bugs
 
-// Hard-code finished orders (simulating database fetch)
-$finished_orders = [
-    [
-        'order_id' => 3,
-        'status' => 'finished',
-        'service_title' => 'IT Consulting',
-        'price' => 150.00,
-        'created_at' => '2024-10-15',
-        'buyer' => 'Miguel Santos',
-        'completed_at' => '2024-10-25'
-    ],
-    [
-        'order_id' => 4,
-        'status' => 'finished',
-        'service_title' => 'Software Development',
-        'price' => 800.00,
-        'created_at' => '2024-09-20',
-        'buyer' => 'Joana Silva',
-        'completed_at' => '2024-10-10'
-    ],
-    [
-        'order_id' => 5,
-        'status' => 'finished',
-        'service_title' => 'Database Design',
-        'price' => 300.00,
-        'created_at' => '2024-08-15',
-        'buyer' => 'Ricardo Oliveira',
-        'completed_at' => '2024-09-01'
-    ]
-];
 
-// Hard-code seller services (simulating database fetch)
-$services = [
-    [
-        'service_id' => 1,
-        'title' => 'Professional Website Design',
-        'price' => 200.00,
-        'category' => 'Web Design',
-        'status' => 'active',
-        'orders_count' => 12,
-        'rating' => 4.8,
-        'created_at' => '2024-01-15'
-    ],
-    [
-        'service_id' => 2,
-        'title' => 'Mobile App Development',
-        'price' => 500.00,
-        'category' => 'Mobile Development',
-        'status' => 'active',
-        'orders_count' => 8,
-        'rating' => 4.9,
-        'created_at' => '2024-02-10'
-    ],
-    [
-        'service_id' => 3,
-        'title' => 'IT Consulting & Support',
-        'price' => 150.00,
-        'category' => 'Consulting',
-        'status' => 'active',
-        'orders_count' => 15,
-        'rating' => 4.7,
-        'created_at' => '2024-01-20'
-    ],
-    [
-        'service_id' => 4,
-        'title' => 'Database Design & Optimization',
-        'price' => 300.00,
-        'category' => 'Database',
-        'status' => 'paused',
-        'orders_count' => 5,
-        'rating' => 4.6,
-        'created_at' => '2024-03-05'
-    ]
-];
+// Fetch current orders from database
+$stmt = $pdo->prepare("
+    SELECT o.id as order_id, o.status, o.created_at,o.completed_at as completed_at, o.delivery_date, o.amount as price,
+           s.title as service_title,
+           u.username as buyer_name
+    FROM orders o
+    JOIN services s ON o.service_id = s.id
+    JOIN users u ON o.client_id = u.id
+    WHERE s.freelancer_id = :client_id AND o.status IN ('completed', 'finished')
+    ORDER BY o.created_at DESC
+");
+$stmt->execute(['client_id' => $user_id]);
+$finished_orders = $stmt->fetchAll();
+
+// Fetch services from database with all necessary data including images
+$sql = "SELECT s.id as service_id, s.title, s.price, s.status, s.created_at,
+            c.name as category,
+            COUNT(DISTINCT o.id) as orders_count,
+            COALESCE(AVG(r.rating), 0) as rating,
+            sm.image_path
+        FROM services s
+        LEFT JOIN categories c ON s.category_id = c.id
+        LEFT JOIN orders o ON s.id = o.service_id
+        LEFT JOIN reviews r ON s.id = r.service_id
+        LEFT JOIN (
+            SELECT service_id, MIN(file_path) as image_path
+            FROM service_media
+            GROUP BY service_id
+        ) sm ON s.id = sm.service_id
+        WHERE s.freelancer_id = :user_id
+        GROUP BY s.id, s.title, s.price, s.status, s.created_at, c.name, sm.image_path
+        ORDER BY s.created_at DESC;
+        ";
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute([':user_id' => $user_id]);
+$services = $stmt->fetchAll();
 
 // Calculate earnings
 $total_earnings = array_sum(array_column($finished_orders, 'price'));
 $current_month_earnings = 0;
 $pending_earnings = array_sum(array_column($current_orders, 'price'));
 
-// Calculate this month's earnings (November 2024)
+// Calculate this month's earnings (current month)
+$current_month = date('Y-m');
 foreach ($finished_orders as $order) {
-    if (isset($order['completed_at']) && date('Y-m', strtotime($order['completed_at'])) === '2024-10') {
+    if (isset($order['completed_at']) && date('Y-m', strtotime($order['completed_at'])) === $current_month) {
         $current_month_earnings += $order['price'];
     }
 }
@@ -197,7 +161,7 @@ foreach ($finished_orders as $order) {
                         </div>
                         
                         <div class="profile-actions seller-actions">
-                            <a href="create-service.php" class="profile-btn profile-btn-primary">
+                            <a href="../services/create-service.php" class="profile-btn profile-btn-primary">
                                 <i class="fas fa-plus"></i>
                                 New Service
                             </a>
@@ -248,103 +212,83 @@ foreach ($finished_orders as $order) {
                             <p>Active Services</p>
                             <span class="stats-trend">
                                 <i class="fas fa-star"></i>
-                                4.8 avg. rating
+                                <?php 
+                                $avg_rating = count($services) > 0 ? array_sum(array_column($services, 'rating')) / count($services) : 0;
+                                echo number_format($avg_rating, 1);
+                                ?> avg. rating
                             </span>
                         </div>
                     </div>
                 </div>
-                <?php
-// Fetch services from database with all necessary data
-$sql = "SELECT s.id as service_id, s.title, s.price, s.status, 
-               c.name as category,
-               COUNT(DISTINCT o.id) as orders_count,
-               COALESCE(AVG(r.rating), 0) as rating
-        FROM services s
-        LEFT JOIN categories c ON s.category_id = c.id
-        LEFT JOIN orders o ON s.id = o.service_id
-        LEFT JOIN reviews r ON s.id = r.service_id
-        WHERE s.freelancer_id = :user_id
-        GROUP BY s.id, s.title, s.price, s.status, c.name
-        ORDER BY s.created_at DESC";
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute([':user_id' => $_SESSION['user_id']]);
-$services = $stmt->fetchAll();
-?>
-
-
-<?php
-// Fetch services from database with all necessary data
-$sql = "SELECT s.id as service_id, s.title, s.price, s.status, 
-               c.name as category,
-               COUNT(DISTINCT o.id) as orders_count,
-               COALESCE(AVG(r.rating), 0) as rating
-        FROM services s
-        LEFT JOIN categories c ON s.category_id = c.id
-        LEFT JOIN orders o ON s.id = o.service_id
-        LEFT JOIN reviews r ON s.id = r.service_id
-        WHERE s.freelancer_id = :user_id
-        GROUP BY s.id, s.title, s.price, s.status, c.name
-        ORDER BY s.created_at DESC";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute([':user_id' => $_SESSION['user_id']]);
-$services = $stmt->fetchAll();
-?>
-
-<!-- Services Section -->
-<div class="services-section">
-    <div class="section-header">
-        <h2>
-            <i class="fas fa-briefcase"></i>
-            My Services
-        </h2>
-        <div class="section-actions">
-            <a href="create-service.php" class="btn btn-primary">
-                <i class="fas fa-plus"></i>
-                Create New Service
-            </a>
-        </div>
-    </div>
-    
-    <?php if (count($services) === 0): ?>
-        <p style="text-align: center; font-size: 1.1rem; color: #555; margin-top: 2rem;">
-            No services available. <a href="create-service.php">Create your first service</a>
-        </p>
-    <?php else: ?>
-        <div class="services-grid">
-            <?php foreach ($services as $service): ?>
-                <a href="../view.php?id=<?php echo (int)$service['service_id']; ?>" class="service-card-link">
-                    <div class="service-card <?php echo htmlspecialchars($service['status']); ?>">
-                    <div class="service-header">
-                        <div class="service-category"><?php echo htmlspecialchars($service['category'] ?? 'Uncategorized'); ?></div>
-                        <div class="service-status status-<?php echo htmlspecialchars($service['status']); ?>">
-                            <?php if ($service['status'] === 'active'): ?>
-                                <i class="fas fa-check-circle"></i> Active
-                            <?php else: ?>
-                                <i class="fas fa-pause-circle"></i> Paused
-                            <?php endif; ?>
+                <!-- Services Section -->
+                <div class="services-section">
+                    <div class="section-header">
+                        <h2>
+                            <i class="fas fa-briefcase"></i>
+                            My Services
+                        </h2>
+                        <div class="section-actions">
+                            <a href="../services/create-service.php" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                Create New Service
+                            </a>
                         </div>
                     </div>
-                    <div class="service-content">
-                        <h3 class="service-title"><?php echo htmlspecialchars($service['title']); ?></h3>
-                        <div class="service-price">€<?php echo number_format($service['price'], 2); ?></div>
-                        <div class="service-stats">
-                            <div class="service-stat">
-                                <i class="fas fa-shopping-cart"></i>
-                                <span><?php echo (int)$service['orders_count']; ?> orders</span>
-                            </div>
-                            <div class="service-stat">
-                                <i class="fas fa-star"></i>
-                                <span><?php echo number_format($service['rating'], 1); ?> rating</span>
-                            </div>
+                    
+                    <?php if (count($services) === 0): ?>
+                        <p style="text-align: center; font-size: 1.1rem; color: #555; margin-top: 2rem;">
+                            No services available. <a href="../services/create-service.php">Create your first service</a>
+                        </p>
+                    <?php else: ?>
+                        <div class="services-grid">
+                            <?php foreach ($services as $service): ?>
+                                <div class="service-card">
+                                    <div class="service-image-seller">
+                                        <?php if ($service['image_path']): ?>
+                                            <img src="../assets<?php echo htmlspecialchars($service['image_path']); ?>" alt="Service Image">
+                                        <?php else: ?>
+                                            <img src="../assets/images/default-service.jpg" alt="Default Image">
+                                        <?php endif; ?>
+                                    </div>
+                                    
+                                    <div class="service-content">
+                                        <div class="service-header">
+                                            <div class="service-category-seller"><?php echo htmlspecialchars($service['category'] ?? 'Uncategorized'); ?></div>
+                                            <div class="service-status status-<?php echo htmlspecialchars($service['status']); ?>">
+                                                <?php if ($service['status'] === 'active'): ?>
+                                                    <i class="fas fa-check-circle"></i> Active
+                                                <?php else: ?>
+                                                    <i class="fas fa-pause-circle"></i> Paused
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                        
+                                        <h3 class="service-title-seller"><?php echo htmlspecialchars($service['title']); ?></h3>
+                                        
+                                        <div class="service-meta">
+                                            <div class="service-price-seller">€<?php echo number_format($service['price'], 2); ?></div>
+                                            
+                                            <div class="service-stats">
+                                                <div class="service-stat">
+                                                    <i class="fas fa-star"></i>
+                                                    <span><?php echo number_format($service['rating'], 1); ?></span>
+                                                </div>
+                                                <div class="service-stat">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span><?php echo (int)$service['orders_count']; ?></span>
+                                                </div>
+
+                                            </div>
+                                            <a href="/view.php?id=<?= htmlspecialchars($service['service_id']) ?>" class="service-btn">Ver</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                    </div>
+                    <?php endif; ?>
                 </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-</div>
+
                 <!-- Orders Section -->
                 <div class="orders-section">
                     <!-- Current Orders -->
@@ -357,44 +301,50 @@ $services = $stmt->fetchAll();
                             <span class="orders-count"><?php echo count($current_orders); ?> orders</span>
                         </div>
                         
-                        <div class="orders-grid">
-                            <?php foreach ($current_orders as $order): ?>
-                                <div class="order-card current-order seller-order">
-                                    <div class="order-header">
-                                        <div class="order-id">
-                                            <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                        <?php if (count($current_orders) === 0): ?>
+                            <p style="text-align: center; color: #666; margin: 2rem 0;">No active orders at the moment.</p>
+                        <?php else: ?>
+                            <div class="orders-grid">
+                                <?php foreach ($current_orders as $order): ?>
+                                    <div class="order-card current-order seller-order">
+                                        <div class="order-header">
+                                            <div class="order-id">
+                                                <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                                            </div>
+                                            <div class="order-status status-current">
+                                                <i class="fas fa-spinner fa-spin"></i>
+                                                <?php echo ucfirst($order['status']); ?>
+                                            </div>
                                         </div>
-                                        <div class="order-status status-current">
-                                            <i class="fas fa-spinner fa-spin"></i>
-                                            In Progress
+                                        
+                                        <div class="order-content">
+                                            <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
+                                            <p class="buyer-name">
+                                                <i class="fas fa-user"></i>
+                                                Buyer: <?php echo htmlspecialchars($order['buyer_name']); ?>
+                                            </p>
+                                            <p class="order-date">
+                                                <i class="fas fa-calendar"></i>
+                                                Started: <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
+                                            </p>
+                                            <?php if ($order['deadline']): ?>
+                                                <p class="order-deadline">
+                                                    <i class="fas fa-clock"></i>
+                                                    Deadline: <?php echo date('d/m/Y', strtotime($order['deadline'])); ?>
+                                                </p>
+                                            <?php endif; ?>
+                                        </div>
+                                        
+                                        <div class="order-footer">
+                                            <div class="order-price seller-earning">+€<?php echo number_format($order['price'], 2); ?></div>
+                                            <a href="../orders/order-management.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
+                                                Manage Order
+                                            </a>
                                         </div>
                                     </div>
-                                    
-                                    <div class="order-content">
-                                        <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
-                                        <p class="buyer-name">
-                                            <i class="fas fa-user"></i>
-                                            Buyer: <?php echo htmlspecialchars($order['buyer']); ?>
-                                        </p>
-                                        <p class="order-date">
-                                            <i class="fas fa-calendar"></i>
-                                            Started: <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
-                                        </p>
-                                        <p class="order-deadline">
-                                            <i class="fas fa-clock"></i>
-                                            Deadline: <?php echo date('d/m/Y', strtotime($order['deadline'])); ?>
-                                        </p>
-                                    </div>
-                                    
-                                    <div class="order-footer">
-                                        <div class="order-price seller-earning">+€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-management.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                            Manage Order
-                                        </a>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Finished Orders -->
@@ -407,51 +357,55 @@ $services = $stmt->fetchAll();
                             <span class="orders-count"><?php echo count($finished_orders); ?> orders</span>
                         </div>
                         
-                        <div class="orders-grid">
-                            <?php foreach (array_slice($finished_orders, 0, 3) as $order): ?>
-                                <div class="order-card finished-order seller-order">
-                                    <div class="order-header">
-                                        <div class="order-id">
-                                            <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                        <?php if (count($finished_orders) === 0): ?>
+                            <p style="text-align: center; color: #666; margin: 2rem 0;">No completed orders yet.</p>
+                        <?php else: ?>
+                            <div class="orders-grid">
+                                <?php foreach (array_slice($finished_orders, 0, 3) as $order): ?>
+                                    <div class="order-card finished-order seller-order">
+                                        <div class="order-header">
+                                            <div class="order-id">
+                                                <span>#<?php echo str_pad($order['order_id'], 4, '0', STR_PAD_LEFT); ?></span>
+                                            </div>
+                                            <div class="order-status status-finished">
+                                                <i class="fas fa-check"></i>
+                                                Completed
+                                            </div>
                                         </div>
-                                        <div class="order-status status-finished">
-                                            <i class="fas fa-check"></i>
-                                            Completed
+                                        
+                                        <div class="order-content">
+                                            <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
+                                            <p class="buyer-name">
+                                                <i class="fas fa-user"></i>
+                                                Buyer: <?php echo htmlspecialchars($order['buyer_name']); ?>
+                                            </p>
+                                            <p class="order-date">
+                                                <i class="fas fa-calendar-check"></i>
+                                                Completed: <?php echo date('d/m/Y', strtotime($order['completed_at'])); ?>
+                                            </p>
+                                        </div>
+                                        
+                                        <div class="order-footer">
+                                            <div class="order-price seller-earning earned">+€<?php echo number_format($order['price'], 2); ?></div>
+                                            <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
+                                                View Details
+                                            </a>
                                         </div>
                                     </div>
-                                    
-                                    <div class="order-content">
-                                        <h3 class="service-title"><?php echo htmlspecialchars($order['service_title']); ?></h3>
-                                        <p class="buyer-name">
-                                            <i class="fas fa-user"></i>
-                                            Buyer: <?php echo htmlspecialchars($order['buyer']); ?>
-                                        </p>
-                                        <p class="order-date">
-                                            <i class="fas fa-calendar-check"></i>
-                                            Completed: <?php echo date('d/m/Y', strtotime($order['completed_at'])); ?>
-                                        </p>
-                                    </div>
-                                    
-                                    <div class="order-footer">
-                                        <div class="order-price seller-earning earned">+€<?php echo number_format($order['price'], 2); ?></div>
-                                        <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                            View Details
-                                        </a>
-                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            
+                            <?php if (count($finished_orders) > 3): ?>
+                                <div class="section-footer">
+                                    <a href="completed-orders.php" class="see-more-orders-btn">
+                                        See all completed orders
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
-                        
-                        <div class="section-footer">
-                            <a href="completed-orders.php" class="see-more-orders-btn">
-                                See all completed orders
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
-
-
 
                 <!-- Logout Section -->
                 <div class="logout-section">
@@ -539,8 +493,24 @@ $services = $stmt->fetchAll();
             }
         });
     </script>
-
     <style>
+
+.service-image-seller {
+  width: 100%;            /* O div da imagem ocupa 100% do card */
+  
+  max-height: 250px;      /* Limita a altura máxima da imagem */
+  overflow: hidden;       /* Se a imagem for maior, corta o excesso */
+  flex-shrink: 0;         /* Garante que não encolhe */
+}
+
+.service-image-seller img {
+    aspect-ratio: 1 / 1;
+  width: 100%;            /* Imagem preenche toda a largura do container */
+  height: auto;           /* Mantém a proporção */
+  display: block;         /* Remove espaço extra em baixo da imagem */
+  object-fit: cover;      /* A imagem cobre o container, cortando se necessário */
+}
+
         /* Additional Seller-Specific Styles */
         .seller-hero {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -564,7 +534,7 @@ $services = $stmt->fetchAll();
         }
 
         .earnings-stat .stat-number {
-            color: #ffd700;
+            color:#257693;
             font-weight: 700;
         }
 
@@ -597,9 +567,9 @@ $services = $stmt->fetchAll();
             color: white;
         }
 
-        .earnings-card .stats-icon { background: #4CAF50; }
-        .orders-card .stats-icon { background: #2196F3; }
-        .services-card .stats-icon { background: #FF9800; }
+        .earnings-card .stats-icon { background:#257693; }
+        .orders-card .stats-icon { background: #257693; }
+        .services-card .stats-icon { background: #257693; }
 
         .stats-content h3 {
             margin: 0;
@@ -632,7 +602,8 @@ $services = $stmt->fetchAll();
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
-        }/* SERVICES SECTION */
+        }
+        /* SERVICES SECTION */
 .services-section {
   max-width: 1200px;
   margin: 0 auto;
@@ -763,10 +734,11 @@ $services = $stmt->fetchAll();
   gap: 12px;
 }
 
-.service-category {
+.service-category-seller {
   background: linear-gradient(135deg, rgba(37, 118, 147, 0.1), rgba(137, 168, 178, 0.1));
   color: #257693;
-  padding: 6px 12px;
+  padding: 12px 12px;
+  margin-top: 12px;
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -779,10 +751,11 @@ $services = $stmt->fetchAll();
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-top: 12px;
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 12px;
+  padding: 12px 12px;
+  border-radius: 20px;
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
@@ -808,10 +781,9 @@ $services = $stmt->fetchAll();
 /* SERVICE CONTENT */
 .service-content {
   flex: 1;
-  margin-bottom: 20px;
 }
 
-.service-title {
+.services-grid .service-card h3.service-title-seller {
   font-size: 1.3rem;
   margin: 0 0 12px 0;
   color: #257693;
@@ -823,11 +795,11 @@ $services = $stmt->fetchAll();
   overflow: hidden;
 }
 
-.service-price {
+
+.service-price-seller {
   font-size: 1.5rem;
   font-weight: 800;
   color: #1A4351;
-  margin-bottom: 16px;
   background: linear-gradient(135deg, #257693, #1A4351);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -980,11 +952,11 @@ $services = $stmt->fetchAll();
     font-size: 1.6rem;
   }
   
-  .service-title {
+  .service-title-seller {
     font-size: 1.1rem;
   }
   
-  .service-price {
+  .service-price-seller {
     font-size: 1.3rem;
   }
 }

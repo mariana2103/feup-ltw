@@ -38,6 +38,45 @@ $mediaStmt = $pdo->prepare("SELECT id, file_path, media_type FROM service_media 
 $mediaStmt->execute([$serviceId]);
 $existingMedia = $mediaStmt->fetchAll(PDO::FETCH_ASSOC);
 
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service'])) {
+  try {
+      $pdo->beginTransaction();
+
+      // Apagar media do disco e da base de dados
+      $mediaStmt = $pdo->prepare("SELECT file_path FROM service_media WHERE service_id = ?");
+      $mediaStmt->execute([$serviceId]);
+      $mediaFiles = $mediaStmt->fetchAll(PDO::FETCH_COLUMN);
+
+      foreach ($mediaFiles as $filePath) {
+          $fullPath = __DIR__ . '/../assets' . $filePath;
+          if (file_exists($fullPath)) {
+              unlink($fullPath);
+          }
+      }
+
+      // Apagar media da base de dados
+      $pdo->prepare("DELETE FROM service_media WHERE service_id = ?")->execute([$serviceId]);
+
+      // Apagar features
+      $pdo->prepare("DELETE FROM service_features WHERE service_id = ?")->execute([$serviceId]);
+
+      // Apagar serviço
+      $pdo->prepare("DELETE FROM services WHERE id = ? AND freelancer_id = ?")->execute([$serviceId, $userId]);
+
+      $pdo->commit();
+
+      // Redirecionar para lista de serviços
+      header('Location: ../services.php?msg=servico_eliminado');
+      exit();
+
+  } catch (Exception $e) {
+      $pdo->rollBack();
+      $errors[] = "Erro ao eliminar serviço: " . $e->getMessage();
+  }
+
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title        = trim($_POST['title'] ?? '');
     $description  = trim($_POST['description'] ?? '');
@@ -165,6 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_POST['delivery_time'] = $service['delivery_time'];
     $_POST['features'] = $existingFeatures;
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="pt">
@@ -174,6 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Editar Serviço | Freelance Marketplace</title>
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
 </head>
 <body>
 <?php include '../includes/nav.php'; ?>
@@ -346,6 +387,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <i class="fas fa-save"></i>
         Atualizar Serviço
       </button>
+    </div>
+        <!-- botão para eliminar serviço -->
+        <div class="form-groups" style="margin-top: 30px;">
+    <button 
+      type="submit" 
+      name="delete_service" 
+      value="1" 
+      class="delete-service-btn"
+      onclick="return confirm('Tens a certeza que queres eliminar este serviço? Esta ação não pode ser desfeita.');">
+      <i class="fas fa-trash"></i> Eliminar Serviço
+    </button>
+
     </div>
   </form>
 </main>

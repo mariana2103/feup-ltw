@@ -54,17 +54,13 @@ $sql = "
   SELECT s.id, s.title, s.price, u.username, sm.file_path AS image
   FROM services s
   JOIN users u ON s.freelancer_id = u.id
-  LEFT JOIN (
-    SELECT service_id, file_path
+  LEFT JOIN service_media sm ON sm.id = (
+    SELECT id
     FROM service_media
-    WHERE media_type = 'image'
-    AND (service_id, created_at) IN (
-      SELECT service_id, MIN(created_at)
-      FROM service_media
-      WHERE media_type = 'image'
-      GROUP BY service_id
-    )
-  ) sm ON sm.service_id = s.id
+    WHERE service_id = s.id AND media_type = 'image'
+    ORDER BY created_at ASC
+    LIMIT 1
+  )
   WHERE 1=1
 ";
 
