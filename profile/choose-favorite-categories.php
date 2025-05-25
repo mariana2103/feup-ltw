@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
-  <title>Escolher Categorias Favoritas</title>
+  <title>Choose Favourite Categories</title>
   <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <main class="main-container choose-favorite-categories">
     <section class="categories-section">
-      <h1 class="section-title">Escolha suas Categorias Favoritas</h1>
+      <h1 class="section-title">Choose Favourite Categories</h1>
       
       <!-- Display any error or success messages -->
       <?php if (isset($_SESSION['error'])): ?>
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           }
           ?>
         </div>
-        <button type="submit" class="btn-submit">Salvar Categorias</button>
+        <button type="submit" class="btn-submit">Save Categories</button>
       </form>
     </section>
   </main>

@@ -86,13 +86,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $featuresArr  = $_POST['features'] ?? [];
     $deletedIds   = array_filter(explode(',', $_POST['deleted_media'] ?? ''), 'is_numeric');
 
-    // Validate
-    if ($title === '')       $errors[] = 'Título é obrigatório.';
-    if ($description === '') $errors[] = 'Descrição é obrigatória.';
-    if ($categoryId <= 0)     $errors[] = 'Seleciona uma categoria.';
-    if ($price <= 0)          $errors[] = 'Define um preço válido.';
-    if ($deliveryTime <= 0)   $errors[] = 'Define tempo de entrega em dias.';
-
+     // Validate
+     if ($title === '')       $errors[] = 'Title is mandatory.';
+     if ($description === '') $errors[] = 'Description is mandatory.';
+     if ($categoryId <= 0)     $errors[] = 'Select a category.';
+     if ($price <= 0)          $errors[] = 'Set a valid price.';
+     if ($deliveryTime <= 0)   $errors[] = 'Defines delivery time in days.';
+ 
     if (empty($errors)) {
         try {
             $pdo->beginTransaction();
@@ -220,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include '../includes/nav.php'; ?>
 
 <main class="create-service">
-  <h2><i class="fas fa-edit"></i> Editar Serviço</h2>
+  <h2><i class="fas fa-edit"></i> Edit Service</h2>
   <?php if (!empty($errors)): ?>
     <div class="form-error">
       <?php foreach ($errors as $err): ?>
@@ -233,38 +233,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <!-- Basic Information Section -->
     <div class="form-section">
-      <h3><i class="fas fa-info-circle"></i> Informações Básicas</h3>
+      <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
     </div>
 
     <div class="form-group">
       <label for="title">
         <i class="fas fa-heading"></i>
-        Título do Serviço
+        Service Title
       </label>
       <input type="text" name="title" id="title" value="<?= htmlspecialchars($_POST['title'] ?? '') ?>" 
-             placeholder="Ex: Desenvolvimento de Website Responsivo" required maxlength="100">
+             placeholder="Ex: Responsive Website Development" required maxlength="100">
       <div class="help-text">
         <i class="fas fa-lightbulb"></i>
-        Escolhe um título claro e atrativo que descreva o teu serviço
+        Choose a clear and attractive title that describes your service
       </div>
     </div>
 
     <div class="form-group">
       <label for="description">
         <i class="fas fa-align-left"></i>
-        Descrição Detalhada
+        Detailed Description
       </label>
       <textarea name="description" id="description" rows="6" required 
-                placeholder="Descreve detalhadamente o que incluis no teu serviço, metodologia, experiência..."><?= htmlspecialchars($_POST['description'] ?? '') ?></textarea>
+                placeholder="Describe in detail what you include in your service, methodology, experience..."><?= htmlspecialchars($_POST['description'] ?? '') ?></textarea>
       <div class="help-text">
         <i class="fas fa-info"></i>
-        Uma boa descrição aumenta as tuas chances de contratação
+        A good description increases your chances of being hired
       </div>
     </div>
     <div class="form-group">
-      <label for="category_id"><i class="fas fa-tags"></i> Categoria</label>
+      <label for="category_id"><i class="fas fa-tags"></i> Category</label>
       <select name="category_id" id="category_id" required>
-        <option value="">-- Seleciona Categoria --</option>
+        <option value="">-- Select Category --</option>
         <?php foreach ($categories as $cat): ?>
           <option value="<?= $cat['id'] ?>" <?= (($cat['id'] == ($_POST['category_id'] ?? $service['category_id'])) ? 'selected' : '') ?>>
             <?= htmlspecialchars($cat['name']) ?>
@@ -275,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- Pricing & Delivery Section -->
     <div class="form-section">
-      <h3><i class="fas fa-euro-sign"></i> Preço & Entrega</h3>
+      <h3><i class="fas fa-euro-sign"></i> Price & Delivery</h3>
     </div>
 
     <div class="form-row">
@@ -289,34 +289,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                placeholder="25.00" required>
         <div class="help-text">
           <i class="fas fa-chart-line"></i>
-          Preço mínimo: €5.00
+          Minimum Price: €5.00
         </div>
       </div>
 
       <div class="form-group">
         <label for="delivery_time">
           <i class="fas fa-clock"></i>
-          Tempo de entrega (dias)
+          Delivery time (days)
         </label>
         <input type="number" name="delivery_time" id="delivery_time" min="1" max="365"
                value="<?= htmlspecialchars($_POST['delivery_time'] ?? $service['delivery_time']) ?>" 
                placeholder="7" required>
         <div class="help-text">
           <i class="fas fa-calendar-alt"></i>
-          Entre 1 e 365 dias
+          Between 1 and 365 days
         </div>
       </div>
     </div>
 
     <!-- Features Section -->
     <div class="form-section">
-      <h3><i class="fas fa-star"></i> Características do Serviço</h3>
+      <h3><i class="fas fa-star"></i> Service Features</h3>
     </div>
 
     <div class="form-group">
       <label for="feature-input">
         <i class="fas fa-list-ul"></i>
-        Características Incluídas
+        Included features
       </label>
       <div id="feature-tags" class="tags-container">
         <?php foreach ($_POST['features'] ?? $existingFeatures as $feat): ?>
@@ -325,23 +325,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="hidden" name="features[]" value="<?= htmlspecialchars($feat) ?>" id="feat-<?= str_replace(' ', '-', $feat) ?>">
           </span>
         <?php endforeach; ?>
-        <input type="text" id="feature-input" placeholder="Ex: Suporte 24/7, Design Responsivo, SEO Básico..." autocomplete="off">
+        <input type="text" id="feature-input" placeholder="Ex: 24/7 Support, Responsive Design, Basic SEO..." autocomplete="off">
       </div>
       <div class="help-text">
         <i class="fas fa-keyboard"></i>
-        Pressiona Enter para adicionar cada característica
+        Press Enter to add each feature
       </div>
     </div>
 
     <!-- Media Upload Section -->
     <div class="form-section">
-      <h3><i class="fas fa-images"></i> Galeria de Imagens/Vídeos</h3>
+      <h3><i class="fas fa-images"></i> Gallery: Images/Videos</h3>
     </div>
 
     <div class="form-group">
       <label>
         <i class="fas fa-images"></i>
-        Mídia Existente
+        Existing Media
       </label>
       <div class="existing-media" id="existing-media" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
         <?php foreach ($existingMedia as $media): ?>
@@ -368,7 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="form-group">
       <label for="media">
         <i class="fas fa-upload"></i>
-        Adicionar Novos Uploads (Imagens/Vídeos)
+        Add New Uploads (Images/Videos)
       </label>
       <input type="file" name="media[]" id="media" accept="image/*,video/*" multiple>
       
@@ -376,7 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div id="preview" style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;"></div>
       <div class="help-text">
         <i class="fas fa-image"></i>
-        Adiciona novas imagens ou vídeos do teu trabalho (máximo 10MB por arquivo)
+        Add new images or videos of your work (maximum 10MB per file)
       </div>
     </div>
     <input type="hidden" name="deleted_media" id="deleted_media">
@@ -395,8 +395,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       name="delete_service" 
       value="1" 
       class="delete-service-btn"
-      onclick="return confirm('Tens a certeza que queres eliminar este serviço? Esta ação não pode ser desfeita.');">
-      <i class="fas fa-trash"></i> Eliminar Serviço
+      onclick="return confirm('Are you sure you want to delete this service? This action cannot be undone.');">
+      <i class="fas fa-trash"></i> Delete Service
     </button>
 
     </div>

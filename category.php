@@ -14,7 +14,7 @@ $stmt->execute([$categoryId]);
 $category = $stmt->fetch();
 
 if (!$category) {
-    die('Categoria não encontrada.');
+    die('Category not found');
 }
 
 // Build base SQL query
@@ -78,25 +78,25 @@ $services = $stmt->fetchAll();
 
     <main class="main-container page-content">
     <section class="category-services">
-        <h1>Serviços em <?= htmlspecialchars($category['name']) ?></h1>
+        <h1> <?= htmlspecialchars($category['name']) ?> Services</h1>
         
         <!-- Filter Section -->
         <div class="filter-button">
             <form method="GET" action="">
                 <input type="hidden" name="id" value="<?= $categoryId ?>">
                 
-                <label>Preço mínimo:</label>
+                <label>Minimum price:</label>
                 <input type="number" name="preco_min" 
                        value="<?= htmlspecialchars($_GET['preco_min'] ?? '') ?>" 
-                       min="0" step="0.01" placeholder="Mínimo">
+                       min="0" step="0.01" placeholder="Minimum">
                 
-                <label>Preço máximo:</label>
+                <label>Maximum price:</label>
                 <input type="number" name="preco_max" 
                        value="<?= htmlspecialchars($_GET['preco_max'] ?? '') ?>" 
-                       min="0" step="0.01" placeholder="Máximo">
+                       min="0" step="0.01" placeholder="Maximum">
 
                 
-                <button type="submit">Aplicar Filtros</button>
+                <button type="submit">Apply</button>
             </form>
         </div>
 
@@ -111,12 +111,12 @@ $services = $stmt->fetchAll();
                     <h3><?= htmlspecialchars($service['title']) ?></h3>
                     <p>por <?= htmlspecialchars($service['username']) ?></p>
                     <p><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-                    <a href="view.php?id=<?= $service['id'] ?>" class="btn-small">Ver</a>
+                    <a href="view.php?id=<?= $service['id'] ?>" class="btn-small">See more</a>
                 </div>
             <?php endforeach; ?>
 
             <?php if (empty($services)): ?>
-                <p class="erro-servicos">Nenhum serviço encontrado com os filtros atuais.</p>
+                <p class="erro-servicos">No services found with current filters</p>
             <?php endif; ?>
         </div>
     </section>

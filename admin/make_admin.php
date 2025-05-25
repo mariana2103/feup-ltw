@@ -18,15 +18,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["user_id"])) {
             $stmt = $pdo->prepare("UPDATE users SET is_admin = 1 WHERE id = :id");
             $stmt->execute(['id' => $user_id]);
 
-            $_SESSION['msg'] = "Utilizador promovido a administrador com sucesso.";
+            $_SESSION['msg'] = "User successfully promoted to administrator.";
         } catch (PDOException $e) {
-            $_SESSION['msg'] = "Erro ao promover utilizador: " . $e->getMessage();
+            $_SESSION['msg'] = "Error promoting user: " . $e->getMessage();
         }
     } else {
-        $_SESSION['msg'] = "ID inválido ou não permitido.";
+        $_SESSION['msg'] = "Invalid ID or not allowed.";
     }
 } else {
-    $_SESSION['msg'] = "Pedido inválido.";
+    $_SESSION['msg'] = "Invalid request.";
 }
 
 // Redirecionar de volta

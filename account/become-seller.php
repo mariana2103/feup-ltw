@@ -18,13 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validações
     if ($bio === '') {
-        $errors[] = "A bio é obrigatória.";
+        $errors[] = "Bio is mandatory.";
     }
     if (!is_array($skillsArr) || count($skillsArr) === 0) {
-        $errors[] = "Indica pelo menos uma skill.";
+        $errors[] = "Specify at least one skill.";
     }
     if (!is_array($catsArr) || count($catsArr) === 0) {
-        $errors[] = "Seleciona pelo menos uma categoria favorita.";
+        $errors[] = "Select at least one favourite category.";
     }
 
     // Remove erros duplicados, caso existam
@@ -91,20 +91,20 @@ $categoriesList = $catsStmt->fetchAll(PDO::FETCH_ASSOC);
 
         <form action="become-seller.php" method="post">
             <div class="form-group">
-                <label for="bio">Bio Profissional</label>
+                <label for="bio">Biography</label>
                 <textarea name="bio" id="bio" rows="4" required><?= htmlspecialchars($_POST['bio'] ?? '') ?></textarea>
             </div>
 
             <div class="form-group">
-                <label for="skill-input">Skills (Enter para adicionar)</label>
+                <label for="skill-input">Skills (press enter to confirm)</label>
                 <div id="skill-tags" class="tags-container"></div>
                 <input type="text" id="skill-input" placeholder="Ex: PHP, JavaScript" autocomplete="off">
             </div>
 
             <div class="form-group">
-                <label for="category-input">Categorias de Trabalho</label>
+                <label for="category-input">Category (press enter to confirm)</label>
                 <div id="category-tags" class="tags-container"></div>
-                <input list="cats" id="category-input" placeholder="Escreve ou escolhe e pressiona Enter">
+                <input list="cats" id="category-input" placeholder="Type or scroll">
                 <datalist id="cats">
                     <?php foreach ($categoriesList as $cat): ?>
                         <option data-id="<?= $cat['id'] ?>" value="<?= htmlspecialchars($cat['name']) ?>"></option>
@@ -113,7 +113,7 @@ $categoriesList = $catsStmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <div class="form-group">
-                <button type="submit">Confirmar como Seller</button>
+                <button type="submit">Continue as Seller</button>
             </div>
         </form>
     </main>

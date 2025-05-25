@@ -66,20 +66,20 @@ $finished_orders = $finished_stmt->fetchAll();
                         </div>
                         <div class="profile-info">
                             <h1 class="profile-name"><?php echo htmlspecialchars($user['username']); ?></h1>
-                            <p class="profile-subtitle">Membro desde <?php echo date('F Y', strtotime($user['created_at'] ?? '2024-01-01')); ?></p>
+                            <p class="profile-subtitle">Member since <?php echo date('F Y', strtotime($user['created_at'] ?? '2024-01-01')); ?></p>
                             <p class="profile-location">
                                 <i class="fas fa-map-marker-alt"></i>
-                                <?php echo !empty($user['location']) ? htmlspecialchars($user['location']) : 'Localização não definida'; ?>
+                                <?php echo !empty($user['location']) ? htmlspecialchars($user['location']) : 'Location not defined'; ?>
                             </p>
 
                             <div class="profile-stats">
                                 <div class="stat-item">
                                     <span class="stat-number"><?php echo count($current_orders); ?></span>
-                                    <span class="stat-label">Pedidos Ativos</span>
+                                    <span class="stat-label">Active Orders</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-number"><?php echo count($finished_orders); ?></span>
-                                    <span class="stat-label">Pedidos Concluídos</span>
+                                    <span class="stat-label">Completed orders</span>
                                 </div>
                                 <div class="stat-item">
                                     <span class="stat-number">€<?php echo number_format(array_sum(array_column($finished_orders, 'price')), 0); ?></span>
@@ -89,7 +89,7 @@ $finished_orders = $finished_stmt->fetchAll();
                         </div>
                         <div class="profile-actions">
                             <a href="edit-profile.php" class="profile-btn profile-btn-primary">
-                                <i class="fas fa-edit"></i> Editar Perfil
+                                <i class="fas fa-edit"></i> Edit Profile
                             </a>
                         </div>
                     </div>
@@ -100,11 +100,11 @@ $finished_orders = $finished_stmt->fetchAll();
                     <div class="orders-category">
                         <div class="category-header">
                             <h2><i class="fas fa-clock"></i> Active Orders</h2>
-                            <span class="orders-count"><?php echo count($current_orders); ?> pedidos</span>
+                            <span class="orders-count"><?php echo count($current_orders); ?> orders</span>
                         </div>
                         <div class="orders-grid">
                             <?php if (count($current_orders) === 0): ?>
-                                <p>Sem pedidos ativos de momento.</p>
+                                <p>No active orders at the moment.</p>
                             <?php else: ?>
                                 <?php foreach ($current_orders as $order): ?>
                                     <div class="order-card current-order">
@@ -138,12 +138,12 @@ $finished_orders = $finished_stmt->fetchAll();
                     <!-- Finished Orders -->
                     <div class="orders-category">
                         <div class="category-header">
-                            <h2><i class="fas fa-check-circle"></i> Finished Orders</h2>
-                            <span class="orders-count"><?php echo count($finished_orders); ?> pedidos</span>
+                            <h2><i class="fas fa-check-circle"></i> Completed Orders</h2>
+                            <span class="orders-count"><?php echo count($finished_orders); ?> orders</span>
                         </div>
                         <div class="orders-grid">
                             <?php if (count($finished_orders) === 0): ?>
-                                <p>Ainda não concluiu nenhum pedido.</p>
+                                <p>No completed orders at the time.</p>
                             <?php else: ?>
                                 <?php foreach ($finished_orders as $order): ?>
                                     <div class="order-card finished-order">
@@ -179,7 +179,7 @@ $finished_orders = $finished_stmt->fetchAll();
                 <div class="logout-section">
                     <form action="/account/logout-action.php" method="POST">
                         <button type="submit" class="btn btn-danger logout-btn">
-                            <i class="fas fa-sign-out-alt"></i> Terminar Sessão
+                            <i class="fas fa-sign-out-alt"></i> Log out
                         </button>
                     </form>
                 </div>

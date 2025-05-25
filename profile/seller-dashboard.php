@@ -276,7 +276,7 @@ foreach ($finished_orders as $order) {
                                                 </div>
 
                                             </div>
-                                            <a href="/view.php?id=<?= htmlspecialchars($service['service_id']) ?>" class="service-btn">Ver</a>
+                                            <a href="/view.php?id=<?= htmlspecialchars($service['service_id']) ?>" class="service-btn">See more</a>
                                         </div>
                                     </div>
                                 </div>

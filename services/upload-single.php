@@ -5,11 +5,11 @@ if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
     $uploadFile = $uploadDir . $fileName;
 
     if (move_uploaded_file($_FILES['image']['tmp_name'], $uploadFile)) {
-        echo "Imagem enviada: " . $fileName;
+        echo "Image uploaded " . $fileName;
     } else {
-        echo "Erro ao mover ficheiro.";
+        echo "Error moving file.";
     }
 } else {
-    echo "Nenhuma imagem recebida.";
+    echo "No images received";
 }
 ?>

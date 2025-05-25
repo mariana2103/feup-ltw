@@ -83,7 +83,7 @@ require_once 'config.php';
               <h3 class="service-title"><?= htmlspecialchars($service['title']) ?></h3>
               <p class="service-user">por <?= htmlspecialchars($service['username']) ?></p>
               <p class="service-price"><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-              <a href="view.php?id=<?= htmlspecialchars($service['id']) ?>" class="service-btn">Ver</a>
+              <a href="view.php?id=<?= htmlspecialchars($service['id']) ?>" class="service-btn">See more</a>
             </div>
 
           <?php endwhile; ?>

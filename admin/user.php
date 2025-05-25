@@ -35,14 +35,14 @@ try {
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <title>Gestão de Utilizadores</title>
+    <title>User Management</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
     <?php include '../includes/nav.php'; ?>
 
     <main class="admin-user">
-        <h1 class="page-title">Gestão de Utilizadores</h1>
+        <h1 class="page-title">User Management</h1>
 
         <?php if (isset($_SESSION['msg'])): ?>
             <div class="alert-msg">
@@ -70,12 +70,12 @@ try {
                         <td><?= $user['is_admin'] ? 'Sim' : 'Não' ?></td>
                         <td>
                             <?php if (!$user['is_admin']): ?>
-                                <form method="post" action="make_admin.php" onsubmit="return confirm('Tens a certeza que queres tornar este utilizador um administrador?');">
+                                <form method="post" action="make_admin.php" onsubmit="return confirm('Are you sure you want to make this user an administrator?');">
                                     <input type="hidden" name="user_id" value="<?= $user['id'] ?>">
-                                    <button class="action-btn" type="submit">Tornar Admin</button>
+                                    <button class="action-btn" type="submit">Make Admin</button>
                                 </form>
                             <?php else: ?>
-                                <span class="already-admin">Já é Admin</span>
+                                <span class="already-admin">Already Admin</span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -85,7 +85,7 @@ try {
 
         <div class="pagination">
             <?php if ($page > 1): ?>
-                <a href="?page=<?= $page - 1 ?>">&laquo; Anterior</a>
+                <a href="?page=<?= $page - 1 ?>">&laquo; Previous</a>
             <?php endif; ?>
 
             <?php for ($i = 1; $i <= $totalPages; $i++): ?>
@@ -93,7 +93,7 @@ try {
             <?php endfor; ?>
 
             <?php if ($page < $totalPages): ?>
-                <a href="?page=<?= $page + 1 ?>">Seguinte &raquo;</a>
+                <a href="?page=<?= $page + 1 ?>">Next &raquo;</a>
             <?php endif; ?>
         </div>
     </main>

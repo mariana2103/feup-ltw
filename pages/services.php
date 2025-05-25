@@ -16,31 +16,31 @@ require_once '../config.php';
           
     <main class="main-container page-content">
     <section class="services-section">
-      <h1 class="section-title">Explora todos os Serviços</h1>
+      <h1 class="section-title">Browse all services</h1>
 
       <div class="filter-button">
 
         <form method="GET" action="">
 
-          <label>Categoria: </label>
-          <select name="categoria">
-          <option value="">Todas</option>
+          <label>Category: </label>
+          <select name="Category">
+          <option value="">All</option>
           <?php
             $catStmt = $pdo->query("SELECT id, name FROM categories ORDER BY name ASC");
             while ($cat = $catStmt->fetch()):
-            $selected = ($_GET['categoria'] ?? '') == $cat['id'] ? 'selected' : '';
+            $selected = ($_GET['Category'] ?? '') == $cat['id'] ? 'selected' : '';
             echo "<option value='{$cat['id']}' $selected>" . htmlspecialchars($cat['name']) . "</option>";
             endwhile;
           ?>
           </select>
 
-          <label>Preço mínimo:</label>
+          <label>Minimum price:</label>
           <input type="number" name="preco_min" value="<?= htmlspecialchars($_GET['preco_min'] ?? '') ?>" min="0" step="0.01">
 
-          <label>Preço máximo:</label>
+          <label>Maximum price:</label>
           <input type="number" name="preco_max" value="<?= htmlspecialchars($_GET['preco_max'] ?? '') ?>" min="0" step="0.01">
 
-          <button type="submit">Filtrar</button>
+          <button type="submit">Apply</button>
       </form>
         
     </div>
@@ -108,7 +108,7 @@ if (count($services) === 0): ?>
       <h3><?= htmlspecialchars($service['title']) ?></h3>
       <p>por <?= htmlspecialchars($service['username']) ?></p>
       <p><strong><?= number_format($service['price'], 2) ?>€</strong></p>
-      <a href="../view.php?id=<?= htmlspecialchars($service['id']) ?>" class="service-btn">Ver</a>
+      <a href="../view.php?id=<?= htmlspecialchars($service['id']) ?>" class="service-btn">See more</a>
     </div>
 <?php
   endforeach;

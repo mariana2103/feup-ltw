@@ -162,7 +162,7 @@ $showSuccess = isset($_GET['success']);
                         </div>
                     </div>
                     <div class="review-count">
-                        <?= $totalReviews ?> <?= $totalReviews === 1 ? 'avaliação' : 'avaliações' ?>
+                        <?= $totalReviews ?> <?= $totalReviews === 1 ? 'Review' : 'Reviewa' ?>
                     </div>
                 </div>
             <?php endif; ?>
@@ -172,7 +172,7 @@ $showSuccess = isset($_GET['success']);
         <?php if ($showSuccess): ?>
             <div class="alert alert-success">
                 <i class="fas fa-check-circle"></i>
-                Sua avaliação foi enviada com sucesso!
+                Your review was sent successfully!
             </div>
         <?php endif; ?>
 
@@ -188,11 +188,11 @@ $showSuccess = isset($_GET['success']);
             <div class="review-form-section">
                 <h3 class="form-title">
                     <i class="fas fa-edit"></i>
-                    Deixe sua avaliação
+                    Leave a review
                 </h3>
                 <form method="POST" class="review-form">
                     <div class="rating-input">
-                        <label class="rating-label">Sua avaliação:</label>
+                        <label class="rating-label">Your assessment:</label>
                         <div class="star-rating">
                         <?php for ($i = 1; $i <= 5; $i++): ?>
                             <input type="radio" name="rating" value="<?= $i ?>" id="star<?= $i ?>" required>
@@ -204,7 +204,7 @@ $showSuccess = isset($_GET['success']);
                     <textarea 
                         name="comment" 
                         class="comment-textarea" 
-                        placeholder="Compartilhe sua experiência com este serviço..." 
+                        placeholder="Share your experience with this service..." 
                         required
                         maxlength="1000"
                     ></textarea>
@@ -226,8 +226,8 @@ $showSuccess = isset($_GET['success']);
                 <div class="login-prompt-icon">
                     <i class="fas fa-user-lock"></i>
                 </div>
-                <h3>Faça login para avaliar</h3>
-                <p>Você precisa estar logado para deixar uma avaliação sobre este serviço.</p>
+                <h3>Log in to review</h3>
+                <p>You need to be logged in to leave a review of this service.</p>
                 <a href="login.php" class="login-btn">
                     <i class="fas fa-sign-in-alt"></i>
                     Fazer Login
@@ -239,7 +239,7 @@ $showSuccess = isset($_GET['success']);
         <div class="reviews-section">
             <h3 class="section-title">
                 <i class="fas fa-comments"></i>
-                Todas as Avaliações (<?= $totalReviews ?>)
+                All reviews (<?= $totalReviews ?>)
             </h3>
             
             <?php if (empty($reviews)): ?>
@@ -247,8 +247,8 @@ $showSuccess = isset($_GET['success']);
                     <div class="no-reviews-icon">
                         <i class="fas fa-star-o"></i>
                     </div>
-                    <h4>Nenhuma avaliação ainda</h4>
-                    <p>Seja o primeiro a avaliar este serviço!</p>
+                    <h4>No review yet</h4>
+                    <p>Be the first to rate this service!</p>
                 </div>
             <?php else: ?>
                 <div class="reviews-list">

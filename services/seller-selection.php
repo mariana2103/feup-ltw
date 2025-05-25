@@ -87,7 +87,7 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <title>Minhas Mensagens</title>
+    <title>My Messages</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head><body>
@@ -97,13 +97,13 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <main class="main-container page-content">
             <div class="messages-container">
                 <div class="messages-header">
-                    <h1><i class="fas fa-comments"></i> Minhas Mensagens</h1>
+                    <h1><i class="fas fa-comments"></i> My Messages</h1>
                 </div>
                         <!-- Botão voltar -->
 <!-- Botão voltar -->
 <div class="back-button-container">
   <a href="../view.php?id=<?= (int)$service_id ?>" class="btn-back">
-    <i class="fas fa-arrow-left"></i> Voltar ao Serviço
+    <i class="fas fa-arrow-left"></i> Back to Service
   </a>
 </div>
 
@@ -112,8 +112,8 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php if (empty($conversations)): ?>
                     <div class="empty-state">
                         <i class="fas fa-inbox"></i>
-                        <h3>Nenhuma mensagem ainda</h3>
-                        <p>Quando começar a comunicar com freelancers ou clientes, as suas conversas aparecerão aqui.</p>
+                        <h3>No messages yet</h3>
+                        <p>When you start communicating with freelancers or clients, your conversations will appear here.</p>
                     </div>
                 <?php else: ?>
                     <div class="messages-list">

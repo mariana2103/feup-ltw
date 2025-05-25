@@ -180,7 +180,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                                     <i class="fas fa-star <?= $i <= $rating ? 'filled' : '' ?>"></i>
                                 <?php endfor; ?>
                             </div>
-                            <span class="rating-text"><?= $rating ?> (<?= $service['total_reviews'] ?> avaliações)</span>
+                            <span class="rating-text"><?= $rating ?> (<?= $service['total_reviews'] ?> reviews)</span>
                             
                             <?php if (!$isOwner): ?>
                                 <!-- Submit rating link/button -->
@@ -188,7 +188,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                                 href="/services/ratings.php?serviceId=<?= (int)$serviceId ?>" 
                                 class="btn btn-link"
                                 >
-                                    Submeter Avaliação
+                                    Submit Review
                                 </a>
                             <?php endif; ?>
 
@@ -198,7 +198,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     
                     <!-- Service Description -->
                     <div class="service-description">
-                        <h3>Sobre este serviço</h3>
+                        <h3>About this Service</h3>
                         <p><?= nl2br(htmlspecialchars($service['description'])) ?></p>
                     </div>
                     
@@ -206,7 +206,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                     <div class="service-details-grid">
                         <div class="service-detail-item">
                             <i class="fas fa-clock"></i>
-                            <span>Entrega em <?= $service['delivery_time'] ?> dias</span>
+                            <span>Delivey in <?= $service['delivery_time'] ?> days</span>
                         </div>
                         <div class="service-detail-item">
                             <i class="fas fa-tag"></i>
@@ -226,12 +226,12 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                         <div class="owner-actions btn-container">
                             <a href="services/edit-service.php?id=<?= $serviceId ?>" class="btn-primary edit-btn">
                                 <i class="fas fa-edit"></i>
-                                Editar Serviço
+                                Edit Service
                             </a>
 
                             <a href="services/seller-selection.php?service_id=<?= $serviceId ?>" class="btn-secondary orders-btn">
                                 <i class="fas fa-list-alt"></i>
-                                Ver Encomendas
+                                See Orders
                             </a>
                         </div>
 
@@ -241,20 +241,20 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
                             <?php if (isset($_SESSION['user_id'])): ?>
                                 <a href="orders/order-process.php?service_id=<?= $serviceId ?>" class="btn-primary purchase-btn">
     <i class="fas fa-shopping-cart"></i>
-    Comprar Agora
+    Buy Now
 </a>
 
                             <?php else: ?>
                                 <a href="login.php" class="btn-primary purchase-btn">
                                     <i class="fas fa-sign-in-alt"></i>
-                                    Login para Comprar
+                                    Login to buy
                                 </a>
                             <?php endif; ?>
 
                             <!-- If the user is a client -->
                             <a class="btn-secondary message-btn" href="services/chat.php?service_id=<?= $serviceId ?>">
                                 <i class="fas fa-envelope"></i>
-                                Enviar Mensagem
+                                Send Message
                             </a>
                         </div>
                     <?php endif; ?>
@@ -276,7 +276,7 @@ if ($_POST && isset($_POST['comment']) && isset($_SESSION['user_id'])) {
             <?php if (!empty($relatedServices)): ?>
                 
             <div class="related-services">
-                <h2>Serviços Relacionados</h2>
+                <h2>Related Services</h2>
                 <div class="related-services-grid">
                     <?php foreach ($relatedServices as $related): ?>
                     <div class="related-service-item">

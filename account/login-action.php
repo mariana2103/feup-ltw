@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             exit();
         } else {
-            $_SESSION['login_error'] = "Credenciais inválidas.";
+            $_SESSION['login_error'] = "Invalid credentials.";
             header("Location: login.php");
             exit();
         }
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log("Login database error: " . $e->getMessage());
         
         // Show user-friendly error message
-        $_SESSION['login_error'] = "Erro interno do servidor. Tente novamente.";
+        $_SESSION['login_error'] = "Internal server error. Try again.";
         header("Location: login.php");
         exit();
     }

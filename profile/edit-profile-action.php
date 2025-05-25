@@ -83,7 +83,7 @@ if ($profilePicturePath) {
 }
 if ($password !== '') {
     if (empty($currentPassword)) {
-        $_SESSION['profile_error'] = "Para alterar a password, tens de introduzir a password atual.";
+        $_SESSION['profile_error'] = "To change the password, you must enter the current password.";
         header("Location: /edit-profile.php");
         exit();
     }
@@ -93,7 +93,7 @@ if ($password !== '') {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
-        $_SESSION['profile_error'] = "Password atual incorreta.";
+        $_SESSION['profile_error'] = "Incorrect current password.";
         header("Location: /edit-profile.php");
         exit();
     }
@@ -104,7 +104,7 @@ if ($password !== '') {
 }
 
 if (empty($fieldsToUpdate)) {
-    $_SESSION['profile_error'] = "Nenhum campo foi alterado.";
+    $_SESSION['profile_error'] = "No fields have been changed.";
     header("Location: /edit-profile.php");
     exit();
 }
@@ -125,7 +125,7 @@ try {
     exit();
     
 } catch (PDOException $e) {
-    $_SESSION['profile_error'] = "Erro ao atualizar o perfil. Por favor, tente novamente.";
+    $_SESSION['profile_error'] = "Error updating profile. Please try again.";
     header("Location: edit-profile.php");
     exit();
 }

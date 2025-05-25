@@ -16,7 +16,7 @@ require_once '../config.php';
 
   <main class="main-container">
     <section class="categories-section">
-      <h1 class="section-title">Explora todas as Categorias</h1>
+      <h1 class="section-title">Browse all categories</h1>
 
       <div class="categories-grid">
         <?php
