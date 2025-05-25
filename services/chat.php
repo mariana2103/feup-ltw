@@ -13,15 +13,14 @@ if (isset($_GET['conversation_id'])) {
 
     // Verificar se esta conversa pertence ao utilizador (por segurança)
     $stmt = $pdo->prepare("
-        SELECT c.*, s.freelancer_id, s.title as service_title
-        FROM conversations c
-        JOIN services s ON c.service_id = s.id
-        WHERE c.id = ? AND (c.participant1_id = ? OR c.participant2_id = ?)
-        LIMIT 1
-    ");
-    $stmt->execute([$conversation_id, $user_id, $user_id]);
-    $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
-
+    SELECT c.*, s.freelancer_id, s.title as service_title
+    FROM conversations c
+    JOIN services s ON c.service_id = s.id
+    WHERE c.id = ? AND (c.participant1_id = ? OR c.participant2_id = ?)
+    LIMIT 1
+");
+$stmt->execute([$conversation_id, $user_id, $user_id]);
+$conversation = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$conversation) {
         die('Conversa não encontrada ou sem permissão.');
     }
@@ -46,14 +45,18 @@ if (isset($_GET['conversation_id'])) {
     $service_title = $service['title'];
 
     // Garantir que a conversa exista (ou criar nova)
+    $p1 = min($user_id, $seller_id);
+    $p2 = max($user_id, $seller_id);
+    
     $stmt = $pdo->prepare("
-        SELECT id FROM conversations
-        WHERE ((participant1_id = ? AND participant2_id = ?) OR (participant1_id = ? AND participant2_id = ?))
-          AND service_id = ?
+        SELECT id, participant1_id, participant2_id 
+        FROM conversations
+        WHERE participant1_id = ? AND participant2_id = ? AND service_id = ?
         LIMIT 1
     ");
-    $stmt->execute([$user_id, $seller_id, $seller_id, $user_id, $service_id]);
+    $stmt->execute([$p1, $p2, $service_id]);
     $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
+    
 
     if (!$conversation) {
         $p1 = min($user_id, $seller_id);
@@ -95,14 +98,19 @@ foreach ($participants as $participant) {
 // Enviar nova mensagem
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['message'])) {
     $msg = trim($_POST['message']);
-    $receiver_id = $is_owner ? $user_id : $seller_id; // Fix: receiver should be the other person
+
+    // Garantir que $conversation tem participant1_id e participant2_id (ver item 1 acima)
+
     if ($user_id == $seller_id) {
-        // Se o utilizador atual é o vendedor, o receiver é o outro participante
         $receiver_id = ($conversation['participant1_id'] == $user_id) ? $conversation['participant2_id'] : $conversation['participant1_id'];
     } else {
         $receiver_id = $seller_id;
     }
-    
+
+    if (!$receiver_id) {
+        die('Erro interno: destinatário da mensagem não definido.');
+    }
+
     $stmt = $pdo->prepare("
         INSERT INTO messages (sender_id, receiver_id, content, conversation_id)
         VALUES (?, ?, ?, ?)
@@ -113,6 +121,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['message'])) {
     header("Location: chat.php?conversation_id=" . urlencode($conversation_id));
     exit;
 }
+
+
 
 // Buscar mensagens da conversa
 $stmt = $pdo->prepare("
@@ -147,18 +157,14 @@ $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="chat-header-left">
                         <?php if ($is_owner): ?>
                             <a href="seller-selection.php?service_id=<?= $service_id ?>" class="btn-back">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="m12 19-7-7 7-7"/>
-                                    <path d="M19 12H5"/>
-                                </svg>
-                                Voltar às Encomendas
+                                Ver Mensagens do serviço
+                            </a>
+                            <a href="../orders/order-management.php" class="btn-back">
+                                Ver Encomendas
                             </a>
                         <?php else: ?>
                             <a href="../view.php?id=<?= htmlspecialchars($service_id) ?>" class="btn-back">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="m12 19-7-7 7-7"/>
-                                    <path d="M19 12H5"/>
-                                </svg>
+
                                 Voltar ao Serviço
                             </a>
                         <?php endif; ?>

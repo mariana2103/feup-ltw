@@ -154,7 +154,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         /* Order Process Container */
         .order-process {
-            max-width: 1200px;
             margin: 4rem auto;
             padding: 0 2rem;
             display: grid;

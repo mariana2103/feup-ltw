@@ -182,10 +182,6 @@ foreach ($finished_orders as $order) {
                         <div class="stats-content">
                             <h3>€<?php echo number_format($total_earnings, 2); ?></h3>
                             <p>Total Earnings</p>
-                            <span class="stats-trend positive">
-                                <i class="fas fa-arrow-up"></i>
-                                +€<?php echo number_format($current_month_earnings, 0); ?> this month
-                            </span>
                         </div>
                     </div>
                     
@@ -334,18 +330,20 @@ foreach ($finished_orders as $order) {
                                                 </p>
                                             <?php endif; ?>
                                         </div>
-                                        
                                         <div class="order-footer">
                                             <div class="order-price seller-earning">+€<?php echo number_format($order['price'], 2); ?></div>
-                                            <a href="../orders/order-management.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                                Manage Order
-                                            </a>
+                                            
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
+
                             </div>
                         <?php endif; ?>
                     </div>
+                    <div class="button-wrapper">
+                    <a href="../orders/order-management.php?order_id=<?php echo $order['order_id']; ?>" class="manage-order-btn">
+                                                Manage Orders
+                                            </a></div>
 
                     <!-- Finished Orders -->
                     <div class="orders-category">
@@ -381,16 +379,10 @@ foreach ($finished_orders as $order) {
                                             </p>
                                             <p class="order-date">
                                                 <i class="fas fa-calendar-check"></i>
-                                                Completed: <?php echo date('d/m/Y', strtotime($order['completed_at'])); ?>
+                                                Completed
                                             </p>
                                         </div>
                                         
-                                        <div class="order-footer">
-                                            <div class="order-price seller-earning earned">+€<?php echo number_format($order['price'], 2); ?></div>
-                                            <a href="order-details.php?order_id=<?php echo $order['order_id']; ?>" class="details-btn">
-                                                View Details
-                                            </a>
-                                        </div>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -605,7 +597,6 @@ foreach ($finished_orders as $order) {
         }
         /* SERVICES SECTION */
 .services-section {
-  max-width: 1200px;
   margin: 0 auto;
   padding: 40px 20px;
 }

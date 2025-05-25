@@ -123,10 +123,9 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="chat-content">
                                     
                                 <div class="chat-info">
-                                <div class="chat-header">
-                                    <h3 class="service-title"><?= htmlspecialchars($conversation['other_user_name']) ?></h3>
+                                <h3 class="service-title"><?= htmlspecialchars($conversation['other_user_name']) ?></h3>
 
-                                </div>
+
                                 
                                 <?php if (!empty($conversation['last_message'])): ?>
                                     <div class="chat-time">
