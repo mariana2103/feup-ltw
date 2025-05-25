@@ -58,7 +58,6 @@ if (strpos($_SERVER['PHP_SELF'], '/account/') !== false ||
         <a href="<?php echo $base_path; ?>/account/become-seller.php">Become a Seller</a>
       <?php endif; ?>
     </li>
-    <li><a href="<?php echo $base_path; ?>/info/membership.php">Membership</a></li>
   </ul>
 </div>
 

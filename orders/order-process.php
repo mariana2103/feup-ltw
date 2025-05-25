@@ -573,15 +573,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <?php endif; ?>
 
-            <!-- Success Message -->
-            <?php if (!empty($success_message)): ?>
-            <div class="success-message">
-                <i class="fas fa-check-circle"></i>
-                <h3>Success!</h3>
-                <p><?php echo htmlspecialchars($success_message); ?></p>
-            </div>
-            <?php endif; ?>
-
             <form id="order-form" method="POST">
                 <!-- Order Type Selection -->
                 <div class="form-group">
@@ -671,10 +662,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="submit-order-btn" form="order-form">
+                <button type="button" class="submit-order-btn" onclick="window.location.href='/'">
                     <i class="fas fa-lock"></i>
                     <span id="submit-btn-text">Place Order</span>
-                </button>
+                    </button>
+
             </div>
         </div>
     </div>

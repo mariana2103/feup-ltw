@@ -408,7 +408,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         </button>
                         <?php endif; ?>
 
-                        <a href="../services/chat.php?service_id=<?= $order['service_id'] ?>&order_id=<?= $order['id'] ?>" class="btn btn-info">
+                        <a href="../services/chat.php?conversation_id=<?= $order['id'] ?>&service_id=<?= $order['service_id'] ?>" class="btn btn-info">
     <i class="fas fa-envelope"></i> Message Client
 </a>
                     </div>

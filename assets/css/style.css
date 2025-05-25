@@ -627,7 +627,19 @@ html, body {
 }
 
 /* Premier Filters for Services Section */
-.services-section .filter-button form {
+
+
+.filter-button label {
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  height: 100%; /* se quiser ocupar toda a altura do pai */
+  padding-top: 0.7rem;
+}
+
+
+
+.filter-button form {
   display: flex;
   flex-wrap: wrap;
   gap: 1.2rem;
@@ -639,8 +651,8 @@ html, body {
   box-shadow: 0 4px 15px rgba(37, 118, 147, 0.18);
 }
 
-.services-section .filter-button select,
-.services-section .filter-button input {
+.filter-button select,
+.filter-button input {
   padding: 0.75rem 1.25rem;
   border: 2px solid #c3d1d9;
   border-radius: 10px;
@@ -659,19 +671,19 @@ html, body {
   background-size: 1.2em;
 }
 
-.services-section .filter-button input {
+.filter-button input {
   background-image: none;
 }
 
-.services-section .filter-button select:focus,
-.services-section .filter-button input:focus {
+.filter-button select:focus,
+.filter-button input:focus {
   outline: none;
   border-color: #257693;
   box-shadow: 0 0 0 3px rgba(37, 118, 147, 0.2),
               inset 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-.services-section .filter-button button {
+.filter-button button {
   background: linear-gradient(135deg, #257693, #1a4351);
   color: white;
   border: none;
@@ -686,26 +698,26 @@ html, body {
   min-width: 240px;
 }
 
-.services-section .filter-button button:hover {
+.filter-button button:hover {
   background: linear-gradient(135deg, #1e6a86, #153843);
   box-shadow: 0 6px 18px rgba(22, 97, 109, 0.5);
   transform: translateY(-2px);
 }
 
-.services-section .filter-button button:active {
+.filter-button button:active {
   transform: translateY(0);
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
-  .services-section .filter-button form {
+  .filter-button form {
     gap: 1rem;
     padding: 1.25rem;
   }
   
-  .services-section .filter-button select,
-  .services-section .filter-button input,
-  .services-section .filter-button button {
+  .filter-button select,
+  .filter-button input,
+  .filter-button button {
     width: 100%;
     min-width: auto;
   }
@@ -917,7 +929,7 @@ html, body {
   display: block;
   margin: 30px auto;
   padding: 15px 30px;
-  background-color: #ff6347; /* Tomato color */
+  background-color: #257693; /* Tomato color */
   color: #FAF6F4;
   border: none;
   border-radius: 50px; /* Rounded button */
@@ -927,7 +939,7 @@ html, body {
 }
 
 .choose-favorite-categories .btn-submit:hover {
-  background-color: #ff4500; /* Darker tomato on hover */
+  background-color: #257693; /* Darker tomato on hover */
 }
 
 .choose-favorite-categories .alert {

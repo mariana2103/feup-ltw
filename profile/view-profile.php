@@ -16,7 +16,7 @@ $user = $stmt->fetch();
 
 // Fetch current orders (pending or in_progress)
 $current_stmt = $pdo->prepare("
-    SELECT o.*, s.title AS service_title, u.username AS freelancer_name
+    SELECT o.*, s.title AS service_title, u.username AS freelancer_name, s.price as price
     FROM orders o
     JOIN services s ON o.service_id = s.id
     JOIN users u ON o.freelancer_id = u.id
@@ -27,7 +27,7 @@ $current_orders = $current_stmt->fetchAll();
 
 // Fetch finished orders (completed or refunded or cancelled)
 $finished_stmt = $pdo->prepare("
-    SELECT o.*, s.title AS service_title, u.username AS freelancer_name
+    SELECT o.*, s.title AS service_title, u.username AS freelancer_name, s.price as price
     FROM orders o
     JOIN services s ON o.service_id = s.id
     JOIN users u ON o.freelancer_id = u.id
@@ -127,7 +127,7 @@ $finished_orders = $finished_stmt->fetchAll();
                                         </div>
                                         <div class="order-footer">
                                             <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                            <a href="order-details.php?order_id=<?php echo $order['id']; ?>" class="details-btn">See details</a>
+
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
@@ -166,7 +166,7 @@ $finished_orders = $finished_stmt->fetchAll();
                                         </div>
                                         <div class="order-footer">
                                             <div class="order-price">€<?php echo number_format($order['price'], 2); ?></div>
-                                            <a href="order-details.php?order_id=<?php echo $order['id']; ?>" class="details-btn">See details</a>
+
                                         </div>
                                     </div>
                                 <?php endforeach; ?>

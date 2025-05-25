@@ -2,25 +2,33 @@
 session_start();
 require_once '../config.php';
 
+// Verifica se o utilizador está autenticado
 $user_id = $_SESSION['user_id'] ?? null;
 if (!$user_id) {
     die('Utilizador não autenticado.');
 }
 
-// Se vier conversation_id no GET, usa diretamente
+$conversation_id = null;
+$service_id = null;
+$seller_id = null;
+$service_title = null;
+$conversation = null;
+
+// Se vier conversation_id no GET, usar diretamente
 if (isset($_GET['conversation_id'])) {
     $conversation_id = (int) $_GET['conversation_id'];
 
     // Verificar se esta conversa pertence ao utilizador (por segurança)
     $stmt = $pdo->prepare("
-    SELECT c.*, s.freelancer_id, s.title as service_title
-    FROM conversations c
-    JOIN services s ON c.service_id = s.id
-    WHERE c.id = ? AND (c.participant1_id = ? OR c.participant2_id = ?)
-    LIMIT 1
-");
-$stmt->execute([$conversation_id, $user_id, $user_id]);
-$conversation = $stmt->fetch(PDO::FETCH_ASSOC);
+        SELECT c.*, s.freelancer_id, s.title AS service_title
+        FROM conversations c
+        JOIN services s ON c.service_id = s.id
+        WHERE c.id = ? AND (c.participant1_id = ? OR c.participant2_id = ?)
+        LIMIT 1
+    ");
+    $stmt->execute([$conversation_id, $user_id, $user_id]);
+    $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
+
     if (!$conversation) {
         die('Conversa não encontrada ou sem permissão.');
     }
@@ -29,7 +37,8 @@ $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
     $service_title = $conversation['service_title'];
     $seller_id = $conversation['freelancer_id'];
 
-} else if (isset($_GET['service_id'])) {
+// Se vier service_id no GET, criar ou obter conversa
+} elseif (isset($_GET['service_id'])) {
     $service_id = (int) $_GET['service_id'];
 
     // Obter o freelancer_id e título do serviço
@@ -44,30 +53,38 @@ $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
     $seller_id = $service['freelancer_id'];
     $service_title = $service['title'];
 
-    // Garantir que a conversa exista (ou criar nova)
+    // Ordenar participantes para manter consistência (participant1 < participant2)
     $p1 = min($user_id, $seller_id);
     $p2 = max($user_id, $seller_id);
-    
+
+    // Verificar se a conversa já existe
     $stmt = $pdo->prepare("
-        SELECT id, participant1_id, participant2_id 
+        SELECT id, participant1_id, participant2_id
         FROM conversations
         WHERE participant1_id = ? AND participant2_id = ? AND service_id = ?
         LIMIT 1
     ");
     $stmt->execute([$p1, $p2, $service_id]);
     $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
-    
 
     if (!$conversation) {
-        $p1 = min($user_id, $seller_id);
-        $p2 = max($user_id, $seller_id);
+        // Criar nova conversa
         $stmt = $pdo->prepare("
             INSERT INTO conversations (participant1_id, participant2_id, service_id)
             VALUES (?, ?, ?)
         ");
         $stmt->execute([$p1, $p2, $service_id]);
-
         $conversation_id = $pdo->lastInsertId();
+
+        // Atualizar a conversa para posterior uso
+        $conversation = [
+            'id' => $conversation_id,
+            'participant1_id' => $p1,
+            'participant2_id' => $p2,
+            'service_id' => $service_id,
+            'freelancer_id' => $seller_id,
+            'service_title' => $service_title,
+        ];
     } else {
         $conversation_id = $conversation['id'];
     }
@@ -76,13 +93,14 @@ $conversation = $stmt->fetch(PDO::FETCH_ASSOC);
     die('É necessário fornecer conversation_id ou service_id.');
 }
 
+// Saber se o utilizador é o dono do serviço
 $is_owner = ($user_id == $seller_id);
 
 // Obter informações dos participantes
 $stmt = $pdo->prepare("
-    SELECT u.id, u.username, u.profile_picture 
-    FROM users u 
-    WHERE u.id IN (?, ?)
+    SELECT id, username, profile_picture
+    FROM users
+    WHERE id IN (?, ?)
 ");
 $stmt->execute([$user_id, $seller_id]);
 $participants = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -95,15 +113,16 @@ foreach ($participants as $participant) {
     }
 }
 
-// Enviar nova mensagem
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['message'])) {
+// Enviar nova mensagem, se for POST
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['message']))) {
     $msg = trim($_POST['message']);
 
-    // Garantir que $conversation tem participant1_id e participant2_id (ver item 1 acima)
-
+    // Definir receiver_id: o outro participante da conversa
     if ($user_id == $seller_id) {
+        // Se o user é vendedor, o receiver é o outro participante
         $receiver_id = ($conversation['participant1_id'] == $user_id) ? $conversation['participant2_id'] : $conversation['participant1_id'];
     } else {
+        // Se não, o receiver é o vendedor
         $receiver_id = $seller_id;
     }
 
@@ -111,20 +130,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['message'])) {
         die('Erro interno: destinatário da mensagem não definido.');
     }
 
+    // Inserir a mensagem na base de dados
     $stmt = $pdo->prepare("
         INSERT INTO messages (sender_id, receiver_id, content, conversation_id)
         VALUES (?, ?, ?, ?)
     ");
     $stmt->execute([$user_id, $receiver_id, $msg, $conversation_id]);
 
-    // Redirecionar para evitar reenvio
+    // Redirecionar para evitar reenvio no refresh
     header("Location: chat.php?conversation_id=" . urlencode($conversation_id));
     exit;
 }
 
-
-
-// Buscar mensagens da conversa
+// Buscar mensagens da conversa, ordenadas por data ascendente
 $stmt = $pdo->prepare("
     SELECT m.*, u.username AS sender_username, u.profile_picture AS sender_picture
     FROM messages m
