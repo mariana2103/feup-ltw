@@ -69,7 +69,7 @@ INSERT INTO service_media (service_id, file_path, media_type, caption) VALUES
 
 
 -- Preferred Categories
-INSERT INTO user_categories (user_id, category_id) VALUES
+INSERT INTO user_categories (user_id, categoBANGry_id) VALUES
 (2, 1), (2, 3),  -- Freelancer
 (3, 1), (3, 2);  -- Client
 
