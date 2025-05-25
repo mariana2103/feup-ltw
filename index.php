@@ -19,9 +19,20 @@ require_once 'config.php';
 
       <h1 class="index page-title">Find your perfect freelancer match…</h1>
 
-      <div class="search-bar">
-        <input type="text" placeholder="Search up your needs… we’ll do the rest!">
-      </div>
+      <div class="filter-button">
+        <form method="GET" action="search.php" style="flex-wrap: nowrap;">
+          <label for="search-query" style="white-space: nowrap;"></label>
+          <input
+          type="text"
+          id="search-query"
+          name="q"
+          placeholder="Search up your needs… we’ll do the rest!"
+          required
+          style="flex: 1;"
+          >
+        <button type="submit" style="flex-shrink: 0;">Search</button>
+      </form>
+    </div>
 
       <!-- Popular Categories Section -->
       <section class="section">

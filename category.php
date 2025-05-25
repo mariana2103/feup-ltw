@@ -30,6 +30,11 @@ $sql = "SELECT s.id, s.title, s.price, sm.file_path AS image, u.username
         WHERE s.category_id = :category_id";
 
 $params = [':category_id' => $categoryId];
+if (!empty($_GET['q'])) {
+    $sql .= " AND s.title LIKE :search";
+    $params[':search'] = '%' . $_GET['q'] . '%';
+}
+
 
 // Add filters based on GET parameters
 if (!empty($_GET['preco_min'])) {
@@ -79,6 +84,24 @@ $services = $stmt->fetchAll();
     <main class="main-container page-content">
     <section class="category-services">
         <h1> <?= htmlspecialchars($category['name']) ?> Services</h1>
+
+        <!-- Search -->
+        <div class="filter-button">
+        <form method="GET" action="" style="flex-wrap: nowrap;">
+  <input type="hidden" name="id" value="<?= $categoryId ?>">
+  <label for="search-query" style="white-space: nowrap;"></label>
+  <input
+    type="text"
+    id="search-query"
+    name="q"
+    placeholder="Search up your needs… we’ll do the rest!"
+    value="<?= htmlspecialchars($_GET['q'] ?? '') ?>"
+    style="flex: 1;"
+  >
+  <button type="submit" style="flex-shrink: 0;">Search</button>
+</form>
+
+    </div>
         
         <!-- Filter Section -->
         <div class="filter-button">
