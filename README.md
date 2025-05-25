@@ -66,9 +66,9 @@ php -S localhost:9000
 
 ## Credentials
 
--Maria Beatriz Martins      up202208536@edu.fe.up.pt 
--Mariana Almeida            up202405731@edu.fe.up.pt
--Rodrigo Rocha              up202305891@edu.fe.up.pt 
+- Maria Beatriz Martins up202208536@edu.fe.up.pt
+- Mariana Almeida up202405731@edu.fe.up.pt  
+- Rodrigo Rocha up202305891@edu.fe.up.pt 
 
 ## Database Schema
 
