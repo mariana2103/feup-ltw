@@ -336,6 +336,7 @@ function currentSlide(index) {
     currentSlideIndex = index - 1;
     showSlide(currentSlideIndex);
 }
+</script>
 
 </body>
 </html>
